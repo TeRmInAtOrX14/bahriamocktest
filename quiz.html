@@ -3061,6 +3061,10 @@ if (typeof module !== 'undefined' && module.exports) {
  * Designed for computerized testing simulator with stream selection.
  */
 
+// CONFIGURATION: Paste your deployed Google Apps Script Web App URL here.
+// Example: "https://script.google.com/macros/s/AKfycb.../exec"
+const GOOGLE_SHEET_URL = "";
+
 document.addEventListener('DOMContentLoaded', () => {
   // DOM Elements
   const welcomeScreen = document.getElementById('welcome-screen');
@@ -3829,6 +3833,39 @@ document.addEventListener('DOMContentLoaded', () => {
     // Store in local storage as final result and clear state
     localStorage.setItem('prepMasterResult', JSON.stringify(result));
     localStorage.removeItem('prepMasterState');
+
+    // Send to Google Sheets if configured
+    submitToGoogleSheets(result);
+  }
+
+  function submitToGoogleSheets(result) {
+    if (!GOOGLE_SHEET_URL) {
+      console.log("Google Sheets URL not configured. Skipping automatic results submission.");
+      return;
+    }
+
+    const payload = {
+      timestamp: new Date().toLocaleString(),
+      candidateName: result.candidateName,
+      testType: result.testType,
+      score: result.totalScore,
+      percentage: result.percentage,
+      correct: result.correct,
+      incorrect: result.incorrect,
+      skipped: result.skipped,
+      timeTaken: result.timeTaken
+    };
+
+    fetch(GOOGLE_SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    })
+    .then(() => console.log('Results successfully pushed to Google Sheets.'))
+    .catch(err => console.error('Failed to submit results to Google Sheets:', err));
   }
 
   function formatTime(seconds) {
