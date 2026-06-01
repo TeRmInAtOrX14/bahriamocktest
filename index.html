@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepMaster Pro | Computerized Quiz Examination</title>
+  <meta name="description" content="An interactive, high-fidelity computerized exam simulator with real-time performance analytics, navigation grid, and modular question categorization.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Vanilla CSS Style -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+
+  <!-- Ambient background elements -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- MAIN CONTAINER -->
+  <div id="app-container">
+
+    <!-- 1. LANDING / START PAGE -->
+    <section id="welcome-screen" class="active">
+      <div class="glass-card welcome-card">
+        <div class="logo-area">
+          <div class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+          <h1>PrepMaster <span>Pro</span></h1>
+          <p class="subtitle">Computerized Mock Examination Simulator</p>
+        </div>
+
+        <div class="instructions-section">
+          <h3><i class="fa-solid fa-circle-info"></i> Examination Overview</h3>
+          <p>This is a simulated exam designed to match competitive testing environments. Please review the structure and instructions below before beginning.</p>
+          
+          <div class="stat-badge-grid">
+            <div class="stat-badge">
+              <i class="fa-solid fa-list-ol"></i>
+              <div>
+                <span class="label">Total Questions</span>
+                <span class="value">100 MCQs</span>
+              </div>
+            </div>
+            <div class="stat-badge">
+              <i class="fa-solid fa-clock"></i>
+              <div>
+                <span class="label">Time Allowed</span>
+                <span class="value">2 Hours (120m)</span>
+              </div>
+            </div>
+            <div class="stat-badge">
+              <i class="fa-solid fa-gauge-high"></i>
+              <div>
+                <span class="label">Difficulty</span>
+                <span class="value">Intermediate</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="weightage-chart-card">
+            <h4><i class="fa-solid fa-pie-chart"></i> Subject Weightage Breakdown</h4>
+            <div class="bar-chart-container">
+              <div class="bar-segment verbal" style="width: 50%;" data-label="Verbal Ability (50%)"></div>
+              <div class="bar-segment quant" style="width: 15%;" data-label="Quantitative (15%)"></div>
+              <div class="bar-segment analytical" style="width: 15%;" data-label="Analytical (15%)"></div>
+              <div class="bar-segment gk" style="width: 20%;" data-label="General Knowledge (20%)"></div>
+            </div>
+            <div class="legend-grid">
+              <span class="legend-item"><span class="dot verbal"></span> Verbal Ability (50 Qs)</span>
+              <span class="legend-item"><span class="dot quant"></span> Quantitative Reasoning (15 Qs)</span>
+              <span class="legend-item"><span class="dot analytical"></span> Analytical Reasoning (15 Qs)</span>
+              <span class="legend-item"><span class="dot gk"></span> General Knowledge (20 Qs)</span>
+            </div>
+          </div>
+
+          <div class="rules-list">
+            <h4><i class="fa-solid fa-shield-halved"></i> Exam Rules & Features:</h4>
+            <ul>
+              <li><i class="fa-solid fa-circle-check"></i> <strong>Progress Auto-Save:</strong> If you close or refresh this tab, your answers and timer progress will be restored.</li>
+              <li><i class="fa-solid fa-circle-check"></i> <strong>Navigation Panel:</strong> Jump to any question at any time using the sidebar navigation.</li>
+              <li><i class="fa-solid fa-circle-check"></i> <strong>Mark for Review:</strong> Flag questions you wish to review again before submitting.</li>
+              <li><i class="fa-solid fa-circle-check"></i> <strong>Submission:</strong> The test will automatically submit when the timer reaches zero. You can also submit early once complete.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="user-registration-form">
+          <div class="test-selection-container">
+            <label class="form-section-title"><i class="fa-solid fa-list-check"></i> Choose Exam Stream</label>
+            <div class="test-cards-grid">
+              <div class="test-select-card active" data-test="BBA" id="card-bba">
+                <div class="test-card-icon"><i class="fa-solid fa-briefcase"></i></div>
+                <div class="test-card-details">
+                  <h4>BBA Mock Exam</h4>
+                  <p>Business Admin & Humanities</p>
+                </div>
+                <div class="select-badge"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+              <div class="test-select-card" data-test="CS" id="card-cs">
+                <div class="test-card-icon"><i class="fa-solid fa-laptop-code"></i></div>
+                <div class="test-card-details">
+                  <h4>Computer Science</h4>
+                  <p>Engineering & Math Focus</p>
+                </div>
+                <div class="select-badge"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="username-input"><i class="fa-solid fa-user"></i> Candidate Name</label>
+            <input type="text" id="username-input" placeholder="Enter your full name..." required autocomplete="off">
+          </div>
+          <button id="start-exam-btn" class="btn primary-btn btn-lg">
+            Start Examination <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. QUIZ TESTING INTERFACE -->
+    <section id="exam-screen">
+      <!-- HEADER -->
+      <header class="exam-header glass-card">
+        <div class="candidate-info">
+          <div class="avatar"><i class="fa-solid fa-user-tie"></i></div>
+          <div>
+            <h3 id="candidate-display-name">Candidate Name</h3>
+            <div class="header-badges">
+              <span class="exam-status-badge"><span class="pulse-dot"></span> Test in Progress</span>
+              <span class="exam-stream-badge" id="exam-stream-badge">BBA</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-display" id="exam-timer-wrapper">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span id="timer-countdown">02:00:00</span>
+        </div>
+
+        <div class="header-actions">
+          <button id="trigger-submit-btn" class="btn success-btn">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Submit Test
+          </button>
+        </div>
+      </header>
+
+      <!-- SUBJECT CATEGORY TABS -->
+      <div class="category-tabs-bar glass-card" id="category-tabs-bar">
+        <!-- Dynamically populated based on selected exam in app.js -->
+      </div>
+
+      <!-- MAIN EXAM SPLIT CONTAINER -->
+      <div class="exam-workspace">
+        
+        <!-- LEFT PANEL: QUESTION VIEWER -->
+        <main class="question-container glass-card">
+          <div class="question-header">
+            <div class="question-meta">
+              <span class="question-index-badge">Question <span id="current-q-num">1</span> of 100</span>
+              <span class="question-category-tag" id="current-q-category">Verbal Ability</span>
+            </div>
+            <button id="bookmark-btn" class="btn icon-btn" title="Mark for Review">
+              <i class="fa-regular fa-bookmark"></i> <span>Mark for Review</span>
+            </button>
+          </div>
+
+          <div class="question-body">
+            <p id="question-text" class="question-text">Loading question text...</p>
+            
+            <div class="options-grid" id="options-container">
+              <!-- Dynamically populated options -->
+            </div>
+          </div>
+
+          <!-- WORKSPACE NAVIGATION CONTROLS -->
+          <div class="question-navigation-controls">
+            <button id="prev-question-btn" class="btn secondary-btn">
+              <i class="fa-solid fa-chevron-left"></i> Previous
+            </button>
+            
+            <div class="center-controls">
+              <button id="clear-answer-btn" class="btn text-btn">
+                <i class="fa-solid fa-eraser"></i> Clear Choice
+              </button>
+            </div>
+
+            <button id="next-question-btn" class="btn primary-btn">
+              Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </main>
+
+        <!-- RIGHT PANEL: QUESTION GRID AND OVERVIEW -->
+        <aside class="sidebar-container glass-card">
+          <div class="sidebar-header">
+            <h3><i class="fa-solid fa-table-cells-large"></i> Question Palette</h3>
+            <button id="toggle-sidebar-collapse" class="btn icon-only-btn" title="Minimize Sidebar">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="legend-palette">
+            <div class="legend-tag"><span class="legend-color legend-answered"></span> Answered</div>
+            <div class="legend-tag"><span class="legend-color legend-review"></span> Flagged</div>
+            <div class="legend-tag"><span class="legend-color legend-skipped"></span> Visited</div>
+            <div class="legend-tag"><span class="legend-color legend-unvisited"></span> Unvisited</div>
+          </div>
+
+          <!-- 100 BUTTON GRID -->
+          <div class="questions-grid-wrapper">
+            <div class="questions-grid" id="questions-palette-grid">
+              <!-- Dynamically populated buttons 1 to 100 -->
+            </div>
+          </div>
+
+          <div class="sidebar-footer">
+            <div class="progress-details">
+              <span class="progress-label">Overall Completion</span>
+              <span class="progress-percentage" id="completion-text">0%</span>
+            </div>
+            <div class="progress-bar-outer">
+              <div class="progress-bar-inner" id="completion-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. DETAILED RESULTS DASHBOARD -->
+    <section id="results-screen">
+      <div class="glass-card results-container">
+        
+        <!-- Results Header -->
+        <div class="results-header-banner">
+          <div class="trophy-wrapper">
+            <i class="fa-solid fa-trophy" id="score-icon"></i>
+          </div>
+          <h1 id="score-greeting">Congratulations!</h1>
+          <p class="subtitle">You have successfully completed the examination.</p>
+          <div class="candidate-meta-display">
+            <span><i class="fa-solid fa-user"></i> Candidate: <strong id="res-candidate-name">John Doe</strong></span>
+            <span><i class="fa-solid fa-calendar-day"></i> Date: <strong id="res-date">June 1, 2026</strong></span>
+          </div>
+        </div>
+
+        <!-- Overall Score Card -->
+        <div class="scores-hero-grid">
+          <div class="score-card main-score-card">
+            <span class="card-label">FINAL SCORE</span>
+            <div class="score-circle">
+              <span class="score-value" id="final-score-value">75</span>
+              <span class="score-denominator">/ 100</span>
+            </div>
+            <span class="percentage-badge" id="final-percentage-badge">75%</span>
+          </div>
+
+          <div class="score-stats-breakdown">
+            <div class="metric-card">
+              <i class="fa-solid fa-circle-check text-success"></i>
+              <div>
+                <span class="metric-val" id="metric-correct">75</span>
+                <span class="metric-lbl">Correct Answers</span>
+              </div>
+            </div>
+            <div class="metric-card">
+              <i class="fa-solid fa-circle-xmark text-danger"></i>
+              <div>
+                <span class="metric-val" id="metric-incorrect">20</span>
+                <span class="metric-lbl">Incorrect Answers</span>
+              </div>
+            </div>
+            <div class="metric-card">
+              <i class="fa-solid fa-circle-minus text-warning"></i>
+              <div>
+                <span class="metric-val" id="metric-unanswered">5</span>
+                <span class="metric-lbl">Unanswered / Skipped</span>
+              </div>
+            </div>
+            <div class="metric-card">
+              <i class="fa-solid fa-stopwatch text-info"></i>
+              <div>
+                <span class="metric-val" id="metric-time-taken">01:45:12</span>
+                <span class="metric-lbl">Total Time Taken</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Wise breakdown -->
+        <div class="subject-performance-section">
+          <h3><i class="fa-solid fa-chart-column"></i> Subject-Wise Performance Breakdown</h3>
+          <div class="subject-bars-grid" id="subject-performance-grid">
+            <!-- Dynamically populated in app.js based on selected stream -->
+          </div>
+        </div>
+
+        <!-- Action triggers -->
+        <div class="results-actions">
+          <button id="toggle-review-btn" class="btn primary-btn btn-lg">
+            <i class="fa-solid fa-clipboard-question"></i> Review Questions & Explanations
+          </button>
+          <button id="restart-exam-btn" class="btn secondary-btn btn-lg">
+            <i class="fa-solid fa-rotate-left"></i> Take Exam Again
+          </button>
+        </div>
+
+        <!-- Detailed Review Section -->
+        <div id="review-panel" class="hidden-review">
+          <div class="review-header">
+            <h3>Detailed Question Review</h3>
+            <div class="review-filter-bar">
+              <button class="review-filter-btn active" data-filter="all">All</button>
+              <button class="review-filter-btn" data-filter="correct">Correct</button>
+              <button class="review-filter-btn" data-filter="incorrect">Incorrect</button>
+              <button class="review-filter-btn" data-filter="skipped">Unanswered</button>
+            </div>
+          </div>
+          <div class="review-questions-list" id="review-questions-list">
+            <!-- Dynamically populated reviewed questions -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="submit-confirm-modal" class="modal-overlay">
+    <div class="glass-card modal-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-triangle-exclamation text-warning"></i> Confirm Exam Submission</h2>
+        <button class="close-modal-btn" id="close-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to submit your examination? You cannot edit your answers once submitted.</p>
+        
+        <div class="submission-summary-box">
+          <div class="summary-item">
+            <span class="lbl">Answered:</span>
+            <span class="val text-success" id="modal-answered-count">0 / 100</span>
+          </div>
+          <div class="summary-item">
+            <span class="lbl">Marked for Review:</span>
+            <span class="val text-warning" id="modal-flagged-count">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="lbl">Remaining / Skipped:</span>
+            <span class="val text-danger" id="modal-remaining-count">100</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancel-submit-btn" class="btn secondary-btn">Resume Test</button>
+        <button id="confirm-submit-btn" class="btn success-btn">Confirm and Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTO-SUBMIT MODAL (Time Up) -->
+  <div id="timeup-modal" class="modal-overlay">
+    <div class="glass-card modal-card text-center">
+      <div class="timeup-icon-wrapper">
+        <i class="fa-solid fa-hourglass-end pulse-red"></i>
+      </div>
+      <h2>Time is Up!</h2>
+      <p>The examination time limit of 2 hours has elapsed. Your answers have been saved and your test is being submitted automatically.</p>
+      <button id="timeup-proceed-btn" class="btn primary-btn btn-lg">View Results</button>
+    </div>
+  </div>
+
+  <!-- Load Questions database, then Application Logic -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepMaster Pro | Computerized Quiz Examination</title>
+  <meta name="description" content="An interactive, high-fidelity computerized exam simulator with real-time performance analytics, navigation grid, and modular question categorization.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Vanilla CSS Style -->
+  <style>
+/* ==========================================================================
+   CSS RESET AND VARIABLE SYSTEM
+   ========================================================================== */
+:root {
+  /* Color Palette */
+  --bg-primary: #0a0b10;
+  --bg-secondary: #121422;
+  --card-bg: rgba(22, 25, 43, 0.6);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-color-hover: rgba(255, 255, 255, 0.15);
+  
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dark: #0f172a;
+
+  /* Accents */
+  --color-primary: #3a86ff;
+  --color-primary-glow: rgba(58, 134, 255, 0.35);
+  --color-success: #10b981;
+  --color-success-glow: rgba(16, 185, 129, 0.25);
+  --color-warning: #f59e0b;
+  --color-warning-glow: rgba(245, 158, 11, 0.25);
+  --color-danger: #ef4444;
+  --color-danger-glow: rgba(239, 68, 68, 0.25);
+  --color-accent: #8338ec;
+  --color-accent-glow: rgba(131, 56, 236, 0.25);
+
+  /* Subject Coding Colors */
+  --color-verbal: #3b82f6;
+  --color-quant: #06b6d4;
+  --color-analytical: #a855f7;
+  --color-gk: #14b8a6;
+
+  /* Layout and Transitions */
+  --border-radius-sm: 8px;
+  --border-radius-md: 16px;
+  --border-radius-lg: 24px;
+  --transition-fast: 0.2s ease;
+  --transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  --font-family-body: 'Inter', sans-serif;
+  --font-family-heading: 'Outfit', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+body {
+  font-family: var(--font-family-body);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  line-height: 1.5;
+}
+
+/* Ambient glow blobs */
+.ambient-glow {
+  position: fixed;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  filter: blur(140px);
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+.glow-1 {
+  background: var(--color-primary);
+  top: -10%;
+  left: -10%;
+}
+.glow-2 {
+  background: var(--color-accent);
+  bottom: -10%;
+  right: -10%;
+}
+
+#app-container {
+  width: 100%;
+  max-width: 1400px;
+  min-height: 100vh;
+  padding: 24px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Glassmorphism utility card */
+.glass-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  transition: border var(--transition-fast), box-shadow var(--transition-fast);
+}
+.glass-card:hover {
+  border-color: var(--border-color-hover);
+}
+
+/* Typography styles */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-heading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Common Buttons */
+.btn {
+  font-family: var(--font-family-heading);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-decoration: none;
+  user-select: none;
+}
+.btn-lg {
+  padding: 14px 28px;
+  font-size: 16px;
+  border-radius: var(--border-radius-md);
+}
+.primary-btn {
+  background: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 14px var(--color-primary-glow);
+}
+.primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px var(--color-primary-glow);
+  filter: brightness(1.1);
+}
+.primary-btn:active {
+  transform: translateY(0);
+}
+.secondary-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+.secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.success-btn {
+  background: var(--color-success);
+  color: white;
+  box-shadow: 0 4px 14px var(--color-success-glow);
+}
+.success-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px var(--color-success-glow);
+  filter: brightness(1.1);
+}
+.text-btn {
+  background: transparent;
+  color: var(--text-muted);
+}
+.text-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+.icon-btn {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  border-color: var(--border-color);
+  padding: 8px 12px;
+}
+.icon-btn.active {
+  background: var(--color-accent-glow);
+  border-color: var(--color-accent);
+  color: var(--text-primary);
+}
+.icon-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-color-hover);
+}
+.icon-only-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  border-radius: var(--border-radius-sm);
+}
+.icon-only-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ==========================================================================
+   1. LANDING/WELCOME PAGE STYLING
+   ========================================================================== */
+#welcome-screen, #exam-screen, #results-screen {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+#welcome-screen.active, #exam-screen.active, #results-screen.active {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+}
+
+.welcome-card {
+  width: 100%;
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 40px;
+}
+
+.logo-area {
+  text-align: center;
+  margin-bottom: 30px;
+}
+.logo-icon {
+  width: 70px;
+  height: 70px;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  color: white;
+  border-radius: 20px;
+  margin: 0 auto 15px auto;
+  box-shadow: 0 10px 25px rgba(131, 56, 236, 0.3);
+}
+.logo-area h1 {
+  font-size: 36px;
+  font-weight: 800;
+}
+.logo-area h1 span {
+  color: var(--color-primary);
+}
+.logo-area .subtitle {
+  color: var(--text-muted);
+  font-size: 16px;
+  margin-top: 5px;
+}
+
+.instructions-section {
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 30px 0;
+  margin-bottom: 30px;
+}
+.instructions-section h3 {
+  font-size: 20px;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-primary);
+}
+
+.stat-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+.stat-badge {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stat-badge i {
+  font-size: 22px;
+  color: var(--color-accent);
+}
+.stat-badge .label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.stat-badge .value {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: var(--font-family-heading);
+}
+
+.weightage-chart-card {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--border-radius-sm);
+  padding: 20px;
+  margin: 20px 0;
+}
+.weightage-chart-card h4 {
+  font-size: 15px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bar-chart-container {
+  display: flex;
+  height: 20px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.05);
+  margin-bottom: 15px;
+}
+.bar-segment {
+  height: 100%;
+  position: relative;
+}
+.bar-segment::after {
+  content: attr(data-label);
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  background: rgba(0,0,0,0.8);
+  color: white;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.bar-segment:hover::after {
+  opacity: 1;
+}
+.bar-segment.verbal { background: var(--color-verbal); }
+.bar-segment.quant { background: var(--color-quant); }
+.bar-segment.analytical { background: var(--color-analytical); }
+.bar-segment.gk { background: var(--color-gk); }
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+.legend-item {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.dot.verbal { background-color: var(--color-verbal); }
+.dot.quant { background-color: var(--color-quant); }
+.dot.analytical { background-color: var(--color-analytical); }
+.dot.gk { background-color: var(--color-gk); }
+
+.rules-list h4 {
+  font-size: 15px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rules-list ul {
+  list-style: none;
+}
+.rules-list li {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.rules-list li i {
+  color: var(--color-success);
+  margin-top: 3px;
+}
+
+.user-registration-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Test Stream Selection Cards */
+.test-selection-container {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+.form-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.test-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 15px;
+  margin-bottom: 5px;
+}
+.test-select-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  cursor: pointer;
+  position: relative;
+  transition: all var(--transition-fast);
+  user-select: none;
+}
+.test-select-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-color-hover);
+  transform: translateY(-2px);
+}
+.test-select-card.active {
+  background: rgba(58, 134, 255, 0.08);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 15px rgba(58, 134, 255, 0.2);
+}
+.test-card-icon {
+  width: 44px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--text-muted);
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+.test-select-card.active .test-card-icon {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+  box-shadow: 0 4px 10px var(--color-primary-glow);
+}
+.test-card-details h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 2px;
+  color: var(--text-primary);
+}
+.test-card-details p {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0;
+}
+.select-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 16px;
+  color: var(--color-primary);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all var(--transition-fast);
+}
+.test-select-card.active .select-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Exam Screen Header Badges */
+.header-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.exam-stream-badge {
+  font-size: 11px;
+  background: var(--color-accent-glow);
+  border: 1px solid var(--color-accent);
+  color: var(--text-primary);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Dynamic color definitions for Physics & Math */
+.bar-segment.physics, .dot.physics { background-color: var(--color-warning); }
+.bar-segment.maths, .dot.maths { background-color: var(--color-accent); }
+.subject-bar-fill.physics { background: var(--color-warning); }
+.subject-bar-fill.maths { background: var(--color-accent); }
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.input-group label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.input-group input {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-color);
+  color: white;
+  padding: 14px 20px;
+  font-size: 15px;
+  border-radius: var(--border-radius-sm);
+  outline: none;
+  font-family: var(--font-family-body);
+  transition: all var(--transition-fast);
+}
+.input-group input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary-glow);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   2. EXAM INTERFACE STYLING (ACTIVE TEST)
+   ========================================================================== */
+.exam-header {
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.candidate-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.candidate-info .avatar {
+  width: 44px;
+  height: 44px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--color-primary);
+}
+.candidate-info h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.exam-status-badge {
+  font-size: 11px;
+  color: var(--color-success);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  background-color: var(--color-success);
+  border-radius: 50%;
+  animation: pulse-green 1.5s infinite;
+}
+@keyframes pulse-green {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.6; }
+}
+
+.timer-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-color);
+  border-radius: 30px;
+  font-family: var(--font-family-heading);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.05em;
+  transition: all 0.3s ease;
+}
+.timer-display.timer-danger {
+  border-color: var(--color-danger);
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-danger);
+  animation: pulse-border-red 1s infinite alternate;
+}
+@keyframes pulse-border-red {
+  0% { box-shadow: 0 0 5px rgba(239, 68, 68, 0.2); }
+  100% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
+}
+
+/* Category filter tabs */
+.category-tabs-bar {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+.category-tabs-bar .tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: var(--font-family-heading);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+.category-tabs-bar .tab-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.03);
+}
+.category-tabs-bar .tab-btn.active {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border-color);
+  color: var(--color-primary);
+}
+
+/* Main Layout Split Screen */
+.exam-workspace {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+  min-height: 500px;
+  transition: grid-template-columns var(--transition-smooth);
+}
+.exam-workspace.collapsed {
+  grid-template-columns: 1fr 0px;
+}
+
+/* Question Viewer Card */
+.question-container {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 20px;
+  margin-bottom: 25px;
+}
+.question-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.question-index-badge {
+  font-family: var(--font-family-heading);
+  font-size: 14px;
+  font-weight: 600;
+}
+.question-category-tag {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: var(--color-primary);
+}
+.question-body {
+  flex-grow: 1;
+}
+.question-text {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+.question-text strong {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 40px;
+}
+.option-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--transition-fast);
+}
+.option-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+.option-card.selected {
+  background: rgba(58, 134, 255, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 10px rgba(58, 134, 255, 0.15);
+}
+.option-marker {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-family-heading);
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+.option-card.selected .option-marker {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+}
+.option-text {
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.question-navigation-controls {
+  border-top: 1px solid var(--border-color);
+  padding-top: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.center-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Sidebar Grid and Palette */
+.sidebar-container {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+  transition: width var(--transition-smooth), padding var(--transition-smooth), opacity var(--transition-smooth);
+}
+.exam-workspace.collapsed .sidebar-container {
+  padding: 0;
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+  border: none;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.sidebar-header h3 {
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-palette {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 10px;
+  border-radius: var(--border-radius-sm);
+  margin-bottom: 20px;
+}
+.legend-tag {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-color {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--border-color);
+}
+.legend-answered { background-color: var(--color-success); border-color: var(--color-success); }
+.legend-review { background-color: var(--color-accent); border-color: var(--color-accent); }
+.legend-skipped { background-color: rgba(255,255,255,0.1); border-color: var(--text-muted); }
+.legend-unvisited { background-color: transparent; border-color: var(--border-color); }
+
+.questions-grid-wrapper {
+  flex-grow: 1;
+  overflow-y: auto;
+  max-height: 380px;
+  margin-bottom: 20px;
+  padding-right: 4px;
+}
+.questions-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.palette-btn {
+  height: 40px;
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-family: var(--font-family-heading);
+  font-weight: 500;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+.palette-btn:hover {
+  border-color: var(--border-color-hover);
+  color: var(--text-primary);
+}
+.palette-btn.active-question {
+  box-shadow: 0 0 0 2px var(--color-primary);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.palette-btn.answered {
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+  color: white;
+}
+.palette-btn.flagged {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: white;
+}
+.palette-btn.skipped {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--text-muted);
+  color: var(--text-primary);
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border-color);
+  padding-top: 15px;
+}
+.progress-details {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.progress-label {
+  color: var(--text-muted);
+}
+.progress-percentage {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+.progress-bar-outer {
+  height: 6px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-success) 100%);
+  transition: width 0.3s ease;
+}
+
+/* ==========================================================================
+   3. RESULTS DASHBOARD STYLING
+   ========================================================================== */
+.results-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 40px;
+}
+
+.results-header-banner {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.trophy-wrapper {
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle, var(--color-warning-glow) 0%, transparent 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  color: var(--color-warning);
+  margin: 0 auto 15px auto;
+  border-radius: 50%;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.results-header-banner h1 {
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+.candidate-meta-display {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 15px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.candidate-meta-display strong {
+  color: var(--text-primary);
+}
+
+.scores-hero-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 30px;
+  margin-bottom: 40px;
+}
+
+.main-score-card {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.03);
+}
+.main-score-card .card-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 15px;
+}
+.score-circle {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 4px solid var(--color-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 25px var(--color-primary-glow);
+  margin-bottom: 15px;
+}
+.score-value {
+  font-family: var(--font-family-heading);
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1;
+}
+.score-denominator {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.percentage-badge {
+  background: var(--color-primary-glow);
+  border: 1px solid var(--color-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.score-stats-breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+.metric-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.metric-card i {
+  font-size: 24px;
+}
+.text-success { color: var(--color-success); }
+.text-danger { color: var(--color-danger); }
+.text-warning { color: var(--color-warning); }
+.text-info { color: var(--color-primary); }
+
+.metric-val {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--font-family-heading);
+}
+.metric-lbl {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Category Performance */
+.subject-performance-section {
+  border-top: 1px solid var(--border-color);
+  padding-top: 30px;
+  margin-bottom: 40px;
+}
+.subject-performance-section h3 {
+  font-size: 18px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.subject-bars-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.subject-progress-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.subject-header-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.subject-name {
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.subject-stats {
+  color: var(--text-muted);
+}
+.subject-bar-track {
+  height: 8px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.subject-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s ease-out;
+}
+.subject-bar-fill.verbal { background-color: var(--color-verbal); }
+.subject-bar-fill.quant { background-color: var(--color-quant); }
+.subject-bar-fill.analytical { background-color: var(--color-analytical); }
+.subject-bar-fill.gk { background-color: var(--color-gk); }
+
+.results-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+/* Review Questions Panel */
+.hidden-review {
+  display: none;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+.review-panel-active {
+  display: block;
+  opacity: 1;
+  border-top: 1px solid var(--border-color);
+  padding-top: 30px;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.review-filter-bar {
+  display: flex;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 4px;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border-color);
+}
+.review-filter-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.review-filter-btn:hover {
+  color: var(--text-primary);
+}
+.review-filter-btn.active {
+  background: rgba(255,255,255,0.08);
+  color: var(--color-primary);
+}
+
+.review-questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.review-card {
+  padding: 24px;
+  border-radius: var(--border-radius-sm);
+  background: rgba(255,255,255,0.01);
+  border: 1px solid var(--border-color);
+}
+.review-card.correct-card {
+  border-left: 4px solid var(--color-success);
+}
+.review-card.incorrect-card {
+  border-left: 4px solid var(--color-danger);
+}
+.review-card.skipped-card {
+  border-left: 4px solid var(--text-muted);
+}
+
+.review-card-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.status-indicator-badge {
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.correct-card .status-indicator-badge { color: var(--color-success); }
+.incorrect-card .status-indicator-badge { color: var(--color-danger); }
+.skipped-card .status-indicator-badge { color: var(--text-muted); }
+
+.review-q-text {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.review-options-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.review-option {
+  padding: 10px 15px;
+  border-radius: 4px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+.review-option.user-selected {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  background: rgba(239, 68, 68, 0.03);
+}
+.review-option.correct-choice {
+  border-color: var(--color-success);
+  color: var(--color-success);
+  background: rgba(16, 185, 129, 0.05);
+}
+.review-option i {
+  font-size: 14px;
+}
+
+.review-explanation-box {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 12px 15px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  border-left: 2px solid var(--color-primary);
+}
+.review-explanation-box strong {
+  color: var(--color-primary);
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   4. MODALS AND OVERLAYS
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.modal-overlay.active {
+  display: flex;
+  opacity: 1;
+}
+
+.modal-card {
+  width: 90%;
+  max-width: 500px;
+  padding: 30px;
+  position: relative;
+  transform: translateY(20px);
+  transition: transform 0.25s ease;
+}
+.modal-overlay.active .modal-card {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.modal-header h2 {
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.close-modal-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 20px;
+  cursor: pointer;
+}
+.close-modal-btn:hover {
+  color: white;
+}
+
+.modal-body p {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.submission-summary-box {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: var(--border-radius-sm);
+  padding: 15px;
+}
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 6px 0;
+}
+.summary-item:not(:last-child) {
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+/* Timeup modal specific styling */
+.text-center { text-align: center; }
+.timeup-icon-wrapper {
+  font-size: 60px;
+  color: var(--color-danger);
+  margin-bottom: 20px;
+}
+.pulse-red {
+  animation: pulse-red-scale 1.5s infinite alternate;
+}
+@keyframes pulse-red-scale {
+  0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0)); }
+  100% { transform: scale(1.15); filter: drop-shadow(0 0 15px rgba(239, 68, 68, 0.6)); }
+}
+
+/* ==========================================================================
+   5. RESPONSIVE DESIGN
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .exam-workspace {
+    grid-template-columns: 1fr;
+  }
+  .exam-workspace.collapsed {
+    grid-template-columns: 1fr;
+  }
+  aside.sidebar-container {
+    order: -1; /* palette moves on top on tablet / mobile if they prefer, or stays bottom. Let's keep it as separate pane */
+    height: auto;
+  }
+  .questions-grid-wrapper {
+    max-height: 180px;
+  }
+  .questions-grid {
+    grid-template-columns: repeat(10, 1fr);
+  }
+  #toggle-sidebar-collapse {
+    display: none; /* no collapse needed when stacked */
+  }
+}
+
+@media (max-width: 768px) {
+  #app-container {
+    padding: 12px;
+  }
+  .welcome-card, .results-container {
+    padding: 20px;
+  }
+  .scores-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .questions-grid {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .exam-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: stretch;
+    text-align: center;
+  }
+  .candidate-info {
+    justify-content: center;
+  }
+  .timer-display {
+    justify-content: center;
+  }
+  .category-tabs-bar {
+    padding: 4px;
+  }
+  .question-container {
+    padding: 15px;
+  }
+  .question-navigation-controls {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .question-navigation-controls button {
+    flex-grow: 1;
+  }
+  .center-controls {
+    width: 100%;
+    order: 3;
+    justify-content: center;
+  }
+  .results-actions {
+    flex-direction: column;
+  }
+}
+
+</style>
+</head>
+<body class="dark-theme">
+
+  <!-- Ambient background elements -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- MAIN CONTAINER -->
+  <div id="app-container">
+
+    <!-- 1. LANDING / START PAGE -->
+    <section id="welcome-screen" class="active">
+      <div class="glass-card welcome-card">
+        <div class="logo-area">
+          <div class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+          <h1>PrepMaster <span>Pro</span></h1>
+          <p class="subtitle">Computerized Mock Examination Simulator</p>
+        </div>
+
+        <div class="instructions-section">
+          <h3><i class="fa-solid fa-circle-info"></i> Examination Overview</h3>
+          <p>This is a simulated exam designed to match competitive testing environments. Please review the structure and instructions below before beginning.</p>
+          
+          <div class="stat-badge-grid">
+            <div class="stat-badge">
+              <i class="fa-solid fa-list-ol"></i>
+              <div>
+                <span class="label">Total Questions</span>
+                <span class="value">100 MCQs</span>
+              </div>
+            </div>
+            <div class="stat-badge">
+              <i class="fa-solid fa-clock"></i>
+              <div>
+                <span class="label">Time Allowed</span>
+                <span class="value">2 Hours (120m)</span>
+              </div>
+            </div>
+            <div class="stat-badge">
+              <i class="fa-solid fa-gauge-high"></i>
+              <div>
+                <span class="label">Difficulty</span>
+                <span class="value">Intermediate</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="weightage-chart-card">
+            <h4><i class="fa-solid fa-pie-chart"></i> Subject Weightage Breakdown</h4>
+            <div class="bar-chart-container">
+              <div class="bar-segment verbal" style="width: 50%;" data-label="Verbal Ability (50%)"></div>
+              <div class="bar-segment quant" style="width: 15%;" data-label="Quantitative (15%)"></div>
+              <div class="bar-segment analytical" style="width: 15%;" data-label="Analytical (15%)"></div>
+              <div class="bar-segment gk" style="width: 20%;" data-label="General Knowledge (20%)"></div>
+            </div>
+            <div class="legend-grid">
+              <span class="legend-item"><span class="dot verbal"></span> Verbal Ability (50 Qs)</span>
+              <span class="legend-item"><span class="dot quant"></span> Quantitative Reasoning (15 Qs)</span>
+              <span class="legend-item"><span class="dot analytical"></span> Analytical Reasoning (15 Qs)</span>
+              <span class="legend-item"><span class="dot gk"></span> General Knowledge (20 Qs)</span>
+            </div>
+          </div>
+
+          <div class="rules-list">
+            <h4><i class="fa-solid fa-shield-halved"></i> Exam Rules & Features:</h4>
+            <ul>
+              <li><i class="fa-solid fa-circle-check"></i> <strong>Progress Auto-Save:</strong> If you close or refresh this tab, your answers and timer progress will be restored.</li>
+              <li><i class="fa-solid fa-circle-check"></i> <strong>Navigation Panel:</strong> Jump to any question at any time using the sidebar navigation.</li>
+              <li><i class="fa-solid fa-circle-check"></i> <strong>Mark for Review:</strong> Flag questions you wish to review again before submitting.</li>
+              <li><i class="fa-solid fa-circle-check"></i> <strong>Submission:</strong> The test will automatically submit when the timer reaches zero. You can also submit early once complete.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="user-registration-form">
+          <div class="test-selection-container">
+            <label class="form-section-title"><i class="fa-solid fa-list-check"></i> Choose Exam Stream</label>
+            <div class="test-cards-grid">
+              <div class="test-select-card active" data-test="BBA" id="card-bba">
+                <div class="test-card-icon"><i class="fa-solid fa-briefcase"></i></div>
+                <div class="test-card-details">
+                  <h4>BBA Mock Exam</h4>
+                  <p>Business Admin & Humanities</p>
+                </div>
+                <div class="select-badge"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+              <div class="test-select-card" data-test="CS" id="card-cs">
+                <div class="test-card-icon"><i class="fa-solid fa-laptop-code"></i></div>
+                <div class="test-card-details">
+                  <h4>Computer Science</h4>
+                  <p>Engineering & Math Focus</p>
+                </div>
+                <div class="select-badge"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="username-input"><i class="fa-solid fa-user"></i> Candidate Name</label>
+            <input type="text" id="username-input" placeholder="Enter your full name..." required autocomplete="off">
+          </div>
+          <button id="start-exam-btn" class="btn primary-btn btn-lg">
+            Start Examination <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. QUIZ TESTING INTERFACE -->
+    <section id="exam-screen">
+      <!-- HEADER -->
+      <header class="exam-header glass-card">
+        <div class="candidate-info">
+          <div class="avatar"><i class="fa-solid fa-user-tie"></i></div>
+          <div>
+            <h3 id="candidate-display-name">Candidate Name</h3>
+            <div class="header-badges">
+              <span class="exam-status-badge"><span class="pulse-dot"></span> Test in Progress</span>
+              <span class="exam-stream-badge" id="exam-stream-badge">BBA</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-display" id="exam-timer-wrapper">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span id="timer-countdown">02:00:00</span>
+        </div>
+
+        <div class="header-actions">
+          <button id="trigger-submit-btn" class="btn success-btn">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Submit Test
+          </button>
+        </div>
+      </header>
+
+      <!-- SUBJECT CATEGORY TABS -->
+      <div class="category-tabs-bar glass-card" id="category-tabs-bar">
+        <!-- Dynamically populated based on selected exam in app.js -->
+      </div>
+
+      <!-- MAIN EXAM SPLIT CONTAINER -->
+      <div class="exam-workspace">
+        
+        <!-- LEFT PANEL: QUESTION VIEWER -->
+        <main class="question-container glass-card">
+          <div class="question-header">
+            <div class="question-meta">
+              <span class="question-index-badge">Question <span id="current-q-num">1</span> of 100</span>
+              <span class="question-category-tag" id="current-q-category">Verbal Ability</span>
+            </div>
+            <button id="bookmark-btn" class="btn icon-btn" title="Mark for Review">
+              <i class="fa-regular fa-bookmark"></i> <span>Mark for Review</span>
+            </button>
+          </div>
+
+          <div class="question-body">
+            <p id="question-text" class="question-text">Loading question text...</p>
+            
+            <div class="options-grid" id="options-container">
+              <!-- Dynamically populated options -->
+            </div>
+          </div>
+
+          <!-- WORKSPACE NAVIGATION CONTROLS -->
+          <div class="question-navigation-controls">
+            <button id="prev-question-btn" class="btn secondary-btn">
+              <i class="fa-solid fa-chevron-left"></i> Previous
+            </button>
+            
+            <div class="center-controls">
+              <button id="clear-answer-btn" class="btn text-btn">
+                <i class="fa-solid fa-eraser"></i> Clear Choice
+              </button>
+            </div>
+
+            <button id="next-question-btn" class="btn primary-btn">
+              Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </main>
+
+        <!-- RIGHT PANEL: QUESTION GRID AND OVERVIEW -->
+        <aside class="sidebar-container glass-card">
+          <div class="sidebar-header">
+            <h3><i class="fa-solid fa-table-cells-large"></i> Question Palette</h3>
+            <button id="toggle-sidebar-collapse" class="btn icon-only-btn" title="Minimize Sidebar">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="legend-palette">
+            <div class="legend-tag"><span class="legend-color legend-answered"></span> Answered</div>
+            <div class="legend-tag"><span class="legend-color legend-review"></span> Flagged</div>
+            <div class="legend-tag"><span class="legend-color legend-skipped"></span> Visited</div>
+            <div class="legend-tag"><span class="legend-color legend-unvisited"></span> Unvisited</div>
+          </div>
+
+          <!-- 100 BUTTON GRID -->
+          <div class="questions-grid-wrapper">
+            <div class="questions-grid" id="questions-palette-grid">
+              <!-- Dynamically populated buttons 1 to 100 -->
+            </div>
+          </div>
+
+          <div class="sidebar-footer">
+            <div class="progress-details">
+              <span class="progress-label">Overall Completion</span>
+              <span class="progress-percentage" id="completion-text">0%</span>
+            </div>
+            <div class="progress-bar-outer">
+              <div class="progress-bar-inner" id="completion-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. DETAILED RESULTS DASHBOARD -->
+    <section id="results-screen">
+      <div class="glass-card results-container">
+        
+        <!-- Results Header -->
+        <div class="results-header-banner">
+          <div class="trophy-wrapper">
+            <i class="fa-solid fa-trophy" id="score-icon"></i>
+          </div>
+          <h1 id="score-greeting">Congratulations!</h1>
+          <p class="subtitle">You have successfully completed the examination.</p>
+          <div class="candidate-meta-display">
+            <span><i class="fa-solid fa-user"></i> Candidate: <strong id="res-candidate-name">John Doe</strong></span>
+            <span><i class="fa-solid fa-calendar-day"></i> Date: <strong id="res-date">June 1, 2026</strong></span>
+          </div>
+        </div>
+
+        <!-- Overall Score Card -->
+        <div class="scores-hero-grid">
+          <div class="score-card main-score-card">
+            <span class="card-label">FINAL SCORE</span>
+            <div class="score-circle">
+              <span class="score-value" id="final-score-value">75</span>
+              <span class="score-denominator">/ 100</span>
+            </div>
+            <span class="percentage-badge" id="final-percentage-badge">75%</span>
+          </div>
+
+          <div class="score-stats-breakdown">
+            <div class="metric-card">
+              <i class="fa-solid fa-circle-check text-success"></i>
+              <div>
+                <span class="metric-val" id="metric-correct">75</span>
+                <span class="metric-lbl">Correct Answers</span>
+              </div>
+            </div>
+            <div class="metric-card">
+              <i class="fa-solid fa-circle-xmark text-danger"></i>
+              <div>
+                <span class="metric-val" id="metric-incorrect">20</span>
+                <span class="metric-lbl">Incorrect Answers</span>
+              </div>
+            </div>
+            <div class="metric-card">
+              <i class="fa-solid fa-circle-minus text-warning"></i>
+              <div>
+                <span class="metric-val" id="metric-unanswered">5</span>
+                <span class="metric-lbl">Unanswered / Skipped</span>
+              </div>
+            </div>
+            <div class="metric-card">
+              <i class="fa-solid fa-stopwatch text-info"></i>
+              <div>
+                <span class="metric-val" id="metric-time-taken">01:45:12</span>
+                <span class="metric-lbl">Total Time Taken</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Wise breakdown -->
+        <div class="subject-performance-section">
+          <h3><i class="fa-solid fa-chart-column"></i> Subject-Wise Performance Breakdown</h3>
+          <div class="subject-bars-grid" id="subject-performance-grid">
+            <!-- Dynamically populated in app.js based on selected stream -->
+          </div>
+        </div>
+
+        <!-- Action triggers -->
+        <div class="results-actions">
+          <button id="toggle-review-btn" class="btn primary-btn btn-lg">
+            <i class="fa-solid fa-clipboard-question"></i> Review Questions & Explanations
+          </button>
+          <button id="restart-exam-btn" class="btn secondary-btn btn-lg">
+            <i class="fa-solid fa-rotate-left"></i> Take Exam Again
+          </button>
+        </div>
+
+        <!-- Detailed Review Section -->
+        <div id="review-panel" class="hidden-review">
+          <div class="review-header">
+            <h3>Detailed Question Review</h3>
+            <div class="review-filter-bar">
+              <button class="review-filter-btn active" data-filter="all">All</button>
+              <button class="review-filter-btn" data-filter="correct">Correct</button>
+              <button class="review-filter-btn" data-filter="incorrect">Incorrect</button>
+              <button class="review-filter-btn" data-filter="skipped">Unanswered</button>
+            </div>
+          </div>
+          <div class="review-questions-list" id="review-questions-list">
+            <!-- Dynamically populated reviewed questions -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="submit-confirm-modal" class="modal-overlay">
+    <div class="glass-card modal-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-triangle-exclamation text-warning"></i> Confirm Exam Submission</h2>
+        <button class="close-modal-btn" id="close-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to submit your examination? You cannot edit your answers once submitted.</p>
+        
+        <div class="submission-summary-box">
+          <div class="summary-item">
+            <span class="lbl">Answered:</span>
+            <span class="val text-success" id="modal-answered-count">0 / 100</span>
+          </div>
+          <div class="summary-item">
+            <span class="lbl">Marked for Review:</span>
+            <span class="val text-warning" id="modal-flagged-count">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="lbl">Remaining / Skipped:</span>
+            <span class="val text-danger" id="modal-remaining-count">100</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancel-submit-btn" class="btn secondary-btn">Resume Test</button>
+        <button id="confirm-submit-btn" class="btn success-btn">Confirm and Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTO-SUBMIT MODAL (Time Up) -->
+  <div id="timeup-modal" class="modal-overlay">
+    <div class="glass-card modal-card text-center">
+      <div class="timeup-icon-wrapper">
+        <i class="fa-solid fa-hourglass-end pulse-red"></i>
+      </div>
+      <h2>Time is Up!</h2>
+      <p>The examination time limit of 2 hours has elapsed. Your answers have been saved and your test is being submitted automatically.</p>
+      <button id="timeup-proceed-btn" class="btn primary-btn btn-lg">View Results</button>
+    </div>
+  </div>
+
+  <!-- Load Questions database, then Application Logic -->
+  <script>
+// 100 BBA MCQs Database
+const bbaQuestions = [
+  // ==========================================
+  // VERBAL ABILITY (Questions 1 - 50)
+  // ==========================================
+  {
+    id: 1,
+    category: "Verbal Ability",
+    question: "Choose the word most nearly opposite in meaning to **ABSTAIN**.",
+    options: ["Indulge", "Avoid", "Refuse", "Dismiss"],
+    answer: 0,
+    explanation: "To 'abstain' means to restrain oneself from doing or enjoying something. Its opposite is 'indulge'."
+  },
+  {
+    id: 2,
+    category: "Verbal Ability",
+    question: "Identify the synonym of the word **MITIGATE**.",
+    options: ["Aggravate", "Alleviate", "Irritate", "Confirm"],
+    answer: 1,
+    explanation: "To 'mitigate' means to make less severe, serious, or painful. 'Alleviate' is the closest synonym."
+  },
+  {
+    id: 3,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'Despite the professor's ________ explanation, the students remained confused.'",
+    options: ["lucid", "ambiguous", "redundant", "tedious"],
+    answer: 0,
+    explanation: "'Despite' indicates a contrast. 'Lucid' (clear, easy to understand) contrasts with the students remaining confused."
+  },
+  {
+    id: 4,
+    category: "Verbal Ability",
+    question: "Choose the word that best completes the analogy: **Elated : Depressed :: Plentiful : ______**",
+    options: ["Abundant", "Scarse", "Scarce", "Redundant"],
+    answer: 2,
+    explanation: "The analogy represents antonyms. Elated is the opposite of depressed, and Plentiful is the opposite of Scarce."
+  },
+  {
+    id: 5,
+    category: "Verbal Ability",
+    question: "Which of the following sentences is grammatically CORRECT?",
+    options: [
+      "Neither the teacher nor the students was present.",
+      "Each of the candidates have submitted their resume.",
+      "Between you and I, this plan is bound to fail.",
+      "Neither the teacher nor the students were present."
+    ],
+    answer: 3,
+    explanation: "With 'neither... nor...', the verb agrees with the closer subject. 'Students' is plural, so 'were' is correct."
+  },
+  {
+    id: 6,
+    category: "Verbal Ability",
+    question: "Find the synonym of **CAPRICIOUS**.",
+    options: ["Stable", "Unpredictable", "Merciful", "Decisive"],
+    answer: 1,
+    explanation: "'Capricious' means given to sudden and unaccountable changes of mood or behavior; hence, 'unpredictable'."
+  },
+  {
+    id: 7,
+    category: "Verbal Ability",
+    question: "Select the antonym of **EPHEMERAL**.",
+    options: ["Fleeting", "Eternal", "Weak", "Modern"],
+    answer: 1,
+    explanation: "'Ephemeral' means lasting for a very short time. The opposite is 'eternal' (lasting forever)."
+  },
+  {
+    id: 8,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'The politician's speech was full of ________, lacking any concrete policy proposals.'",
+    options: ["rhetoric", "veracity", "brevity", "clarity"],
+    answer: 0,
+    explanation: "'Rhetoric' refers to language designed to have a persuasive or impressive effect, but which is often regarded as lacking in sincerity or meaningful content."
+  },
+  {
+    id: 9,
+    category: "Verbal Ability",
+    question: "Choose the word that best completes the analogy: **Hostility : Peace :: Chaos : ______**",
+    options: ["Order", "Anarchy", "Noise", "Confusion"],
+    answer: 0,
+    explanation: "Hostility is the opposite of peace, and chaos is the opposite of order."
+  },
+  {
+    id: 10,
+    category: "Verbal Ability",
+    question: "Identify the option that corrects the underlined portion: 'The team would have won if they **would have practiced** more.'",
+    options: ["had practiced", "would practice", "practiced", "will practice"],
+    answer: 0,
+    explanation: "In conditional sentences referring to past unfulfilled actions (third conditional), the 'if'-clause uses the past perfect tense ('had practiced')."
+  },
+  {
+    id: 11,
+    category: "Verbal Ability",
+    question: "Choose the word most nearly opposite in meaning to **OBSTINATE**.",
+    options: ["Stubborn", "Flexible", "Rigid", "Dogmatic"],
+    answer: 1,
+    explanation: "'Obstinate' means stubbornly refusing to change one's opinion or chosen course of action. 'Flexible' is the opposite."
+  },
+  {
+    id: 12,
+    category: "Verbal Ability",
+    question: "What is the meaning of the idiom **'To burn the midnight oil'**?",
+    options: ["To waste resources", "To work late into the night", "To start a fire", "To express anger"],
+    answer: 1,
+    explanation: "The idiom refers to reading or working late into the night, derived from using an oil lamp."
+  },
+  {
+    id: 13,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'Because she was ________ by nature, she preferred quiet libraries to noisy parties.'",
+    options: ["gregarious", "introverted", "extroverted", "loquacious"],
+    answer: 1,
+    explanation: "Someone who prefers quiet libraries to noisy parties is 'introverted'."
+  },
+  {
+    id: 14,
+    category: "Verbal Ability",
+    question: "Identify the synonym of **APATHY**.",
+    options: ["Empathy", "Indifference", "Enthusiasm", "Hostility"],
+    answer: 1,
+    explanation: "'Apathy' means lack of interest, enthusiasm, or concern. 'Indifference' is a direct synonym."
+  },
+  {
+    id: 15,
+    category: "Verbal Ability",
+    question: "Choose the grammatically correct sentence.",
+    options: [
+      "Whom did you invite to the party?",
+      "Who did you invite to the party?",
+      "To who did you give the letter?",
+      "Whom is going to the market?"
+    ],
+    answer: 0,
+    explanation: "'Whom' is used as the object of a verb or preposition. 'Did you invite whom?' makes it the object, so 'Whom did you invite' is grammatically correct."
+  },
+  {
+    id: 16,
+    category: "Verbal Ability",
+    question: "Choose the word most nearly opposite in meaning to **AMELIORATE**.",
+    options: ["Improve", "Worsen", "Soothe", "Tolerate"],
+    answer: 1,
+    explanation: "'Ameliorate' means to make something bad better. The opposite is to make it worse, i.e., 'worsen'."
+  },
+  {
+    id: 17,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'The committee was ________ in its decision; everyone voted in favor.'",
+    options: ["divided", "unanimous", "hesitant", "ambivalent"],
+    answer: 1,
+    explanation: "'Everyone voted in favor' indicates that the decision was 'unanimous'."
+  },
+  {
+    id: 18,
+    category: "Verbal Ability",
+    question: "Select the word that best completes the analogy: **Cacophony : Sound :: Glare : ______**",
+    options: ["Sight", "Light", "Noise", "Color"],
+    answer: 1,
+    explanation: "Cacophony is a harsh, discordant sound. A glare is a harsh, dazzling light."
+  },
+  {
+    id: 19,
+    category: "Verbal Ability",
+    question: "Identify the spelling error among the options:",
+    options: ["Occurrence", "Necessary", "Maintenance", "Conscence"],
+    answer: 3,
+    explanation: "The correct spelling is 'Conscience'."
+  },
+  {
+    id: 20,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'His arguments were so ________ that they easily persuaded the skeptical jury.'",
+    options: ["cogent", "specious", "flimsy", "verbose"],
+    answer: 0,
+    explanation: "'Cogent' means clear, logical, and convincing."
+  },
+  {
+    id: 21,
+    category: "Verbal Ability",
+    question: "Choose the word most nearly opposite in meaning to **GREGARIOUS**.",
+    options: ["Sociable", "Aloof", "Friendly", "Garrulous"],
+    answer: 1,
+    explanation: "'Gregarious' means fond of company. 'Aloof' means cool and distant, which is the opposite."
+  },
+  {
+    id: 22,
+    category: "Verbal Ability",
+    question: "Identify the synonym of **MANDATORY**.",
+    options: ["Optional", "Compulsory", "Voluntary", "Advisory"],
+    answer: 1,
+    explanation: "'Mandatory' means required by law or rules; 'compulsory' has the same meaning."
+  },
+  {
+    id: 23,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'The manager's ________ style of leadership alienated many employees.'",
+    options: ["benevolent", "authoritarian", "democratic", "conciliatory"],
+    answer: 1,
+    explanation: "An 'authoritarian' style (strict obedience) is most likely to alienate employees."
+  },
+  {
+    id: 24,
+    category: "Verbal Ability",
+    question: "Select the word that completes the analogy: **Doctor : Stethoscope :: Astronomer : ______**",
+    options: ["Microscope", "Telescope", "Scalpel", "Compass"],
+    answer: 1,
+    explanation: "A stethoscope is a tool used by a doctor. A telescope is a tool used by an astronomer."
+  },
+  {
+    id: 25,
+    category: "Verbal Ability",
+    question: "Find the misspelt word:",
+    options: ["Exaggerate", "Separate", "Privilege", "Calender"],
+    answer: 3,
+    explanation: "The correct spelling is 'Calendar' with an 'a' at the end."
+  },
+  {
+    id: 26,
+    category: "Verbal Ability",
+    question: "What is the meaning of the word **VORACIOUS**?",
+    options: ["Truthful", "Very hungry or eager", "Harmful", "Spiteful"],
+    answer: 1,
+    explanation: "'Voracious' means wanting or devouring great quantities of food, or having a very eager approach to an activity."
+  },
+  {
+    id: 27,
+    category: "Verbal Ability",
+    question: "Choose the word most nearly opposite in meaning to **LOQUACIOUS**.",
+    options: ["Talkative", "Taciturn", "Eloquent", "Articulate"],
+    answer: 1,
+    explanation: "'Loquacious' means talkative. 'Taciturn' means reserved or uncommunicative in speech, making it the opposite."
+  },
+  {
+    id: 28,
+    category: "Verbal Ability",
+    question: "Identify the sentence that contains a dangling modifier:",
+    options: [
+      "Having finished the assignment, the TV was turned on.",
+      "Having finished the assignment, Jack turned on the TV.",
+      "Jack turned on the TV after finishing the assignment.",
+      "After finishing the assignment, Jack watched TV."
+    ],
+    answer: 0,
+    explanation: "In option A, 'Having finished...' grammatically modifies 'the TV', which makes no sense because a TV cannot finish an assignment."
+  },
+  {
+    id: 29,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'The novel was so ________ that I finished it in a single sitting.'",
+    options: ["monotonous", "captivating", "convoluted", "pedestrian"],
+    answer: 1,
+    explanation: "'Captivating' means attracting and holding interest."
+  },
+  {
+    id: 30,
+    category: "Verbal Ability",
+    question: "Choose the word that best completes the analogy: **Penury : Wealth :: Sickness : ______**",
+    options: ["Illness", "Health", "Medicine", "Doctor"],
+    answer: 1,
+    explanation: "Penury (extreme poverty) is the opposite of wealth. Sickness is the opposite of health."
+  },
+  {
+    id: 31,
+    category: "Verbal Ability",
+    question: "Find the synonym of **SUPERFLUOUS**.",
+    options: ["Essential", "Redundant", "Deficient", "Inadequate"],
+    answer: 1,
+    explanation: "'Superfluous' means unnecessary; 'redundant' is the closest synonym."
+  },
+  {
+    id: 32,
+    category: "Verbal Ability",
+    question: "Choose the word most nearly opposite in meaning to **VAGUE**.",
+    options: ["Obscure", "Ambiguous", "Precise", "Hazy"],
+    answer: 2,
+    explanation: "'Vague' means uncertain or unclear. 'Precise' means exact and clear, which is the opposite."
+  },
+  {
+    id: 33,
+    category: "Verbal Ability",
+    question: "Identify the meaning of the idiom: **'Take it with a grain of salt'**.",
+    options: [
+      "To add flavor to food",
+      "To accept something with skepticism",
+      "To take something very seriously",
+      "To be offended"
+    ],
+    answer: 1,
+    explanation: "To take something with a grain of salt means to view it with skepticism."
+  },
+  {
+    id: 34,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'Scientific theories are subject to change as ________ evidence becomes available.'",
+    options: ["outdated", "empirical", "anecdotal", "insufficient"],
+    answer: 1,
+    explanation: "Scientific theories adapt in response to 'empirical' (observed or experimental) evidence."
+  },
+  {
+    id: 35,
+    category: "Verbal Ability",
+    question: "Choose the grammatically correct sentence.",
+    options: [
+      "She sings beautiful.",
+      "The dog wagged its tail.",
+      "The dog wagged it's tail.",
+      "He runned fast to catch the bus."
+    ],
+    answer: 1,
+    explanation: "'Its' is the possessive pronoun. 'It's' is a contraction for 'it is' or 'it has'."
+  },
+  {
+    id: 36,
+    category: "Verbal Ability",
+    question: "Select the word that completes the analogy: **Architect : Building :: Sculptor : ______**",
+    options: ["Chisel", "Stone", "Statue", "Museum"],
+    answer: 2,
+    explanation: "An architect designs and creates a building. A sculptor creates a statue."
+  },
+  {
+    id: 37,
+    category: "Verbal Ability",
+    question: "Find the synonym of **PROLIFIC**.",
+    options: ["Productive", "Scarce", "Barren", "Sluggish"],
+    answer: 0,
+    explanation: "'Prolific' means producing much fruit or foliage or many works; hence, 'productive'."
+  },
+  {
+    id: 38,
+    category: "Verbal Ability",
+    question: "Choose the word most nearly opposite in meaning to **FRUGAL**.",
+    options: ["Thrifty", "Extravagant", "Prudent", "Miserly"],
+    answer: 1,
+    explanation: "'Frugal' means sparing or economical. The opposite is 'extravagant'."
+  },
+  {
+    id: 39,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'The lawyer was able to ________ the claims of the prosecutor with solid evidence.'",
+    options: ["corroborate", "refute", "ignore", "endorse"],
+    answer: 1,
+    explanation: "To 'refute' means to prove a statement or theory to be wrong or false."
+  },
+  {
+    id: 40,
+    category: "Verbal Ability",
+    question: "Identify the misspelt word among the options:",
+    options: ["Maintenance", "Lieutenaunt", "Liaison", "Archaeology"],
+    answer: 1,
+    explanation: "The correct spelling is 'Lieutenant'."
+  },
+  {
+    id: 41,
+    category: "Verbal Ability",
+    question: "What is the meaning of the word **PLACID**?",
+    options: ["Angry", "Calm and peaceful", "Turbulent", "Acidic"],
+    answer: 1,
+    explanation: "'Placid' means not easily upset or excited; calm and peaceful."
+  },
+  {
+    id: 42,
+    category: "Verbal Ability",
+    question: "Choose the word most nearly opposite in meaning to **CANDID**.",
+    options: ["Frank", "Guarded", "Honest", "Sincere"],
+    answer: 1,
+    explanation: "'Candid' means truthful and straightforward. 'Guarded' means cautious and reserved, which is the opposite."
+  },
+  {
+    id: 43,
+    category: "Verbal Ability",
+    question: "Identify the correct usage of the semicolon:",
+    options: [
+      "I went to the store; and bought some milk.",
+      "The weather was freezing; however, we still went for a walk.",
+      "Since it was raining; we decided to stay home.",
+      "He likes apple; orange; and banana."
+    ],
+    answer: 1,
+    explanation: "A semicolon is used to connect independent clauses."
+  },
+  {
+    id: 44,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'Her explanation was so ________ that it left no room for doubt.'",
+    options: ["equivocal", "unequivocal", "enigmatic", "ambiguous"],
+    answer: 1,
+    explanation: "'Unequivocal' means leaving no doubt; unambiguous."
+  },
+  {
+    id: 45,
+    category: "Verbal Ability",
+    question: "Select the word that completes the analogy: **Scale : Weight :: Thermometer : ______**",
+    options: ["Heat", "Temperature", "Mercury", "Fahrenheit"],
+    answer: 1,
+    explanation: "A scale is used to measure weight. A thermometer is used to measure temperature."
+  },
+  {
+    id: 46,
+    category: "Verbal Ability",
+    question: "Find the synonym of **REDUNDANT**.",
+    options: ["Essential", "Superfluous", "Scant", "Precise"],
+    answer: 1,
+    explanation: "'Redundant' means not or no longer needed or useful; superfluous."
+  },
+  {
+    id: 47,
+    category: "Verbal Ability",
+    question: "Choose the word most nearly opposite in meaning to **AUGMENT**.",
+    options: ["Increase", "Diminish", "Supplement", "Magnify"],
+    answer: 1,
+    explanation: "To 'augment' means to make something greater. The opposite is to 'diminish'."
+  },
+  {
+    id: 48,
+    category: "Verbal Ability",
+    question: "Identify the error in the sentence: 'Every student must bring their own laptop.'",
+    options: [
+      "No error",
+      "Replace 'student' with 'students'",
+      "Replace 'their' with 'his or her'",
+      "Replace 'must' with 'should'"
+    ],
+    answer: 2,
+    explanation: "In formal traditional grammar, 'every student' is singular and requires a singular pronoun like 'his or her'."
+  },
+  {
+    id: 49,
+    category: "Verbal Ability",
+    question: "Complete the sentence: 'The novel's plot was so ________ that many readers struggled to follow the timeline.'",
+    options: ["linear", "convoluted", "straightforward", "simplistic"],
+    answer: 1,
+    explanation: "'Convoluted' means extremely complex and difficult to follow."
+  },
+  {
+    id: 50,
+    category: "Verbal Ability",
+    question: "What is the meaning of the word **EPITOME**?",
+    options: [
+      "A perfect example of a quality or class",
+      "A short poem",
+      "A state of sleepiness",
+      "A complete failure"
+    ],
+    answer: 0,
+    explanation: "An 'epitome' is a person or thing that is a perfect example of a particular quality or type."
+  },
+
+  // ==========================================
+  // QUANTITATIVE REASONING (Questions 51 - 65)
+  // ==========================================
+  {
+    id: 51,
+    category: "Quantitative Reasoning",
+    question: "If a jacket's original price is $80 and it is sold at a 25% discount, what is the sale price?",
+    options: ["$60", "$55", "$65", "$70"],
+    answer: 0,
+    explanation: "25% of $80 is $20. The sale price is original price minus discount: $80 - $20 = $60."
+  },
+  {
+    id: 52,
+    category: "Quantitative Reasoning",
+    question: "A car travels at a speed of 60 miles per hour. How many minutes will it take to travel 15 miles?",
+    options: ["10 minutes", "15 minutes", "20 minutes", "25 minutes"],
+    answer: 1,
+    explanation: "Time = Distance / Speed = 15/60 = 0.25 hours. 0.25 * 60 = 15 minutes."
+  },
+  {
+    id: 53,
+    category: "Quantitative Reasoning",
+    question: "If 3x + 7 = 22, what is the value of 2x - 3?",
+    options: ["5", "7", "9", "11"],
+    answer: 1,
+    explanation: "Solve for x: 3x = 15 => x = 5. Now find 2x - 3: 2(5) - 3 = 7."
+  },
+  {
+    id: 54,
+    category: "Quantitative Reasoning",
+    question: "The ratio of boys to girls in a class is 3:4. If there are 28 students in total, how many girls are there?",
+    options: ["12", "16", "14", "18"],
+    answer: 1,
+    explanation: "Total parts = 7. Total students = 28. 1 part = 4. Girls (4 parts) = 16."
+  },
+  {
+    id: 55,
+    category: "Quantitative Reasoning",
+    question: "What is the average (arithmetic mean) of the numbers: 15, 20, 25, 30, and 40?",
+    options: ["25", "26", "28", "30"],
+    answer: 1,
+    explanation: "Sum = 130. Count = 5. Average = 130 / 5 = 26."
+  },
+  {
+    id: 56,
+    category: "Quantitative Reasoning",
+    question: "A rectangular field has a length of 12 meters and a width of 8 meters. What is its perimeter?",
+    options: ["96 meters", "40 meters", "20 meters", "48 meters"],
+    answer: 1,
+    explanation: "Perimeter = 2 * (length + width) = 2 * (12 + 8) = 40 meters."
+  },
+  {
+    id: 57,
+    category: "Quantitative Reasoning",
+    question: "If a fair six-sided die is rolled, what is the probability of rolling an even number?",
+    options: ["1/6", "1/3", "1/2", "2/3"],
+    answer: 2,
+    explanation: "Even numbers are 2, 4, 6 (3 outcomes). Total outcomes = 6. Probability = 3/6 = 1/2."
+  },
+  {
+    id: 58,
+    category: "Quantitative Reasoning",
+    question: "If 5 workers can build a wall in 12 days, how many days would it take 6 workers to build the same wall at the same rate?",
+    options: ["10 days", "14.4 days", "8 days", "9 days"],
+    answer: 0,
+    explanation: "Inverse proportion: 5 * 12 = 60 worker-days. 60 / 6 = 10 days."
+  },
+  {
+    id: 59,
+    category: "Quantitative Reasoning",
+    question: "What is the value of 2 to the power of 5 minus 3 squared?",
+    options: ["7", "23", "27", "1"],
+    answer: 1,
+    explanation: "2^5 = 32. 3^2 = 9. 32 - 9 = 23."
+  },
+  {
+    id: 60,
+    category: "Quantitative Reasoning",
+    question: "If the area of a circle is 49π, what is its circumference?",
+    options: ["7π", "14π", "49π", "21π"],
+    answer: 1,
+    explanation: "Area = π * r^2 = 49π, so r = 7. Circumference = 2 * π * r = 14π."
+  },
+  {
+    id: 61,
+    category: "Quantitative Reasoning",
+    question: "A shopkeeper buys an item for $50 and sells it for $75. What is the profit percentage?",
+    options: ["25%", "50%", "33.3%", "75%"],
+    answer: 1,
+    explanation: "Profit = $75 - $50 = $25. Profit % = (25/50) * 100 = 50%."
+  },
+  {
+    id: 62,
+    category: "Quantitative Reasoning",
+    question: "What is the next number in the geometric sequence: 3, 6, 12, 24, ...?",
+    options: ["30", "36", "48", "60"],
+    answer: 2,
+    explanation: "The common ratio is 2. 24 * 2 = 48."
+  },
+  {
+    id: 63,
+    category: "Quantitative Reasoning",
+    question: "If log10(x) = 3, what is the value of x?",
+    options: ["30", "100", "1000", "300"],
+    answer: 2,
+    explanation: "x = 10^3 = 1000."
+  },
+  {
+    id: 64,
+    category: "Quantitative Reasoning",
+    question: "An item costs $120 including a 20% sales tax. What was the price of the item before tax?",
+    options: ["$100", "$96", "$108", "$102"],
+    answer: 0,
+    explanation: "Price * 1.2 = 120 => Price = 120 / 1.2 = $100."
+  },
+  {
+    id: 65,
+    category: "Quantitative Reasoning",
+    question: "If a triangle has sides of lengths 5, 12, and 13, what is its area?",
+    options: ["30", "60", "65", "78"],
+    answer: 0,
+    explanation: "It is a right-angled triangle. Area = 0.5 * 5 * 12 = 30."
+  },
+
+  // ==========================================
+  // ANALYTICAL REASONING (Questions 66 - 80)
+  // ==========================================
+  {
+    id: 66,
+    category: "Analytical Reasoning",
+    question: "Complete the pattern: **SCD, TEF, UGH, ____, WKL**",
+    options: ["VIJ", "VIK", "UJI", "IJV"],
+    answer: 0,
+    explanation: "S->T->U->V->W. CD->EF->GH->IJ->KL. Thus, VIJ."
+  },
+  {
+    id: 67,
+    category: "Analytical Reasoning",
+    question: "Pointing to a photograph, a man says, 'The woman in this photo is the mother of my father's only son's daughter.' How is the woman related to the man?",
+    options: ["Sister", "Mother", "Wife", "Daughter"],
+    answer: 2,
+    explanation: "'My father's only son' is the man himself. The mother of the man's daughter is the man's wife."
+  },
+  {
+    id: 68,
+    category: "Analytical Reasoning",
+    question: "All dogs are animals. Some animals are friendly. Based on these premises, which statement MUST be true?",
+    options: [
+      "All dogs are friendly.",
+      "Some dogs are friendly.",
+      "Some animals are dogs.",
+      "No dogs are friendly."
+    ],
+    answer: 2,
+    explanation: "Since 'All dogs are animals', any dog is an animal, which means there exists a subset of animals that are dogs. Therefore, 'Some animals are dogs' must be true."
+  },
+  {
+    id: 69,
+    category: "Analytical Reasoning",
+    question: "A is taller than B, but shorter than C. D is taller than E, but shorter than B. Who is the tallest among them?",
+    options: ["A", "B", "C", "D"],
+    answer: 2,
+    explanation: "Heights: C > A > B > D > E. C is the tallest."
+  },
+  {
+    id: 70,
+    category: "Analytical Reasoning",
+    question: "In a certain code, 'TIGER' is written as 'SHFDQ'. How is 'HORSE' written in that code?",
+    options: ["GNQRD", "IPSTF", "GNSQD", "GPQRD"],
+    answer: 0,
+    explanation: "Each letter is shifted backward by one step in the alphabet (letter - 1). H->G, O->N, R->Q, S->R, E->D, giving GNQRD."
+  },
+  {
+    id: 71,
+    category: "Analytical Reasoning",
+    question: "If a clock shows 3:15, what is the angle between the hour hand and the minute hand?",
+    options: ["0 degrees", "7.5 degrees", "15 degrees", "22.5 degrees"],
+    answer: 1,
+    explanation: "The hour hand moves 0.5 degrees per minute. In 15 minutes, it moves 15 * 0.5 = 7.5 degrees away from the 3 o'clock mark."
+  },
+  {
+    id: 72,
+    category: "Analytical Reasoning",
+    question: "Four friends (Alice, Bob, Chris, and David) sit in an adjacent row of four seats. Bob is not next to Chris. Alice is next to Bob. If Chris is on the far left seat (seat 1) and David is on seat 2, who is sitting next to David on seat 3?",
+    options: ["Alice", "Bob", "Chris", "Cannot be determined"],
+    answer: 0,
+    explanation: "Chris is on seat 1, David is on 2. Seats 3 and 4 must hold Alice and Bob. Since Alice is next to Bob, Bob must be on 4 and Alice on 3. So Alice is next to David."
+  },
+  {
+    id: 73,
+    category: "Analytical Reasoning",
+    question: "If all Zags are Zigs, and all Zigs are Zogs, then which of the following must be true?",
+    options: ["All Zags are Zogs", "All Zogs are Zags", "Some Zigs are not Zogs", "No Zags are Zogs"],
+    answer: 0,
+    explanation: "Zags ⊆ Zigs and Zigs ⊆ Zogs implies Zags ⊆ Zogs. Thus, All Zags are Zogs."
+  },
+  {
+    id: 74,
+    category: "Analytical Reasoning",
+    question: "Find the odd one out from the following list:",
+    options: ["Mercury", "Venus", "Mars", "Moon"],
+    answer: 3,
+    explanation: "Mercury, Venus, and Mars are planets, whereas the Moon is a natural satellite."
+  },
+  {
+    id: 75,
+    category: "Analytical Reasoning",
+    question: "If Monday is the 1st of the month, what day of the week will the 25th of the same month be?",
+    options: ["Wednesday", "Thursday", "Friday", "Tuesday"],
+    answer: 1,
+    explanation: "The 1st, 8th, 15th, and 22nd are Mondays. 23rd is Tuesday, 24th is Wednesday, and 25th is Thursday."
+  },
+  {
+    id: 76,
+    category: "Analytical Reasoning",
+    question: "In a code, 'BLUE' is written as 2-12-21-5. How is 'RED' written?",
+    options: ["18-5-4", "18-4-5", "19-5-4", "17-5-4"],
+    answer: 0,
+    explanation: "Letter position numbers: R=18, E=5, D=4."
+  },
+  {
+    id: 77,
+    category: "Analytical Reasoning",
+    question: "A man walks 3 km North, then turns East and walks 4 km. How far is he from his starting point in a straight line?",
+    options: ["5 km", "7 km", "1 km", "6 km"],
+    answer: 0,
+    explanation: "Using Pythagoras theorem: sqrt(3^2 + 4^2) = 5 km."
+  },
+  {
+    id: 78,
+    category: "Analytical Reasoning",
+    question: "Six books are stacked. History is above Chemistry. English is below Physics. Chemistry is above Physics. History is below Math. Biology is at the bottom. Which book is at the top?",
+    options: ["Math", "History", "Chemistry", "Physics"],
+    answer: 0,
+    explanation: "Stack: Math > History > Chemistry > Physics > English > Biology. Math is at the top."
+  },
+  {
+    id: 79,
+    category: "Analytical Reasoning",
+    question: "If 'A + B' means A is the brother of B, and 'A - B' means A is the sister of B, what does 'X + Y - Z' mean?",
+    options: [
+      "X is the brother of Z",
+      "X is the sister of Z",
+      "X is the father of Z",
+      "Z is the brother of X"
+    ],
+    answer: 0,
+    explanation: "X is brother of Y, and Y is sister of Z. So X, Y, and Z are siblings, and X is a male. Thus, X is the brother of Z."
+  },
+  {
+    id: 80,
+    category: "Analytical Reasoning",
+    question: "Complete the number series: 2, 6, 12, 20, 30, ____",
+    options: ["40", "42", "44", "46"],
+    answer: 1,
+    explanation: "Differences are: +4, +6, +8, +10. Next is +12: 30 + 12 = 42."
+  },
+
+  // ==========================================
+  // GENERAL KNOWLEDGE (Questions 81 - 100)
+  // ==========================================
+  {
+    id: 81,
+    category: "General Knowledge",
+    question: "Which planet in our solar system is known as the 'Red Planet'?",
+    options: ["Venus", "Mars", "Jupiter", "Saturn"],
+    answer: 1,
+    explanation: "Mars is known as the Red Planet due to the iron oxide on its surface."
+  },
+  {
+    id: 82,
+    category: "General Knowledge",
+    question: "Who wrote the famous play 'Romeo and Juliet'?",
+    options: ["Geoffrey Chaucer", "William Shakespeare", "Charles Dickens", "Jane Austen"],
+    answer: 1,
+    explanation: "Romeo and Juliet was written by William Shakespeare."
+  },
+  {
+    id: 83,
+    category: "General Knowledge",
+    question: "What is the chemical symbol for the element Gold?",
+    options: ["Gd", "Ag", "Au", "Fe"],
+    answer: 2,
+    explanation: "The chemical symbol for Gold is Au (aurum)."
+  },
+  {
+    id: 84,
+    category: "General Knowledge",
+    question: "Which organ in the human body is responsible for pumping blood?",
+    options: ["Lungs", "Brain", "Liver", "Heart"],
+    answer: 3,
+    explanation: "The heart pumps blood throughout the circulatory system."
+  },
+  {
+    id: 85,
+    category: "General Knowledge",
+    question: "What is the capital city of Australia?",
+    options: ["Sydney", "Melbourne", "Canberra", "Brisbane"],
+    answer: 2,
+    explanation: "Canberra is the capital city of Australia."
+  },
+  {
+    id: 86,
+    category: "General Knowledge",
+    question: "Which gas do plants absorb from the atmosphere for photosynthesis?",
+    options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"],
+    answer: 1,
+    explanation: "Plants absorb Carbon Dioxide (CO2) during photosynthesis."
+  },
+  {
+    id: 87,
+    category: "General Knowledge",
+    question: "Who is credited with inventing the World Wide Web (WWW) in 1989?",
+    options: ["Bill Gates", "Steve Jobs", "Tim Berners-Lee", "Alan Turing"],
+    answer: 2,
+    explanation: "Tim Berners-Lee invented the World Wide Web in 1989."
+  },
+  {
+    id: 88,
+    category: "General Knowledge",
+    question: "Which is the largest ocean on Earth?",
+    options: ["Atlantic Ocean", "Indian Ocean", "Southern Ocean", "Pacific Ocean"],
+    answer: 3,
+    explanation: "The Pacific Ocean is the largest ocean on Earth."
+  },
+  {
+    id: 89,
+    category: "General Knowledge",
+    question: "In which year did the Titanic sink?",
+    options: ["1905", "1912", "1918", "1923"],
+    answer: 1,
+    explanation: "The Titanic sank on April 15, 1912."
+  },
+  {
+    id: 90,
+    category: "General Knowledge",
+    question: "What is the unit of electric resistance?",
+    options: ["Volt", "Ampere", "Ohm", "Watt"],
+    answer: 2,
+    explanation: "The SI unit of electrical resistance is the Ohm (Ω)."
+  },
+  {
+    id: 91,
+    category: "General Knowledge",
+    question: "Which country is the home of the Kangaroo?",
+    options: ["South Africa", "Australia", "New Zealand", "Kenya"],
+    answer: 1,
+    explanation: "Kangaroos are native and endemic to Australia."
+  },
+  {
+    id: 92,
+    category: "General Knowledge",
+    question: "Who painted the famous 'Mona Lisa'?",
+    options: ["Michelangelo", "Vincent van Gogh", "Leonardo da Vinci", "Pablo Picasso"],
+    answer: 2,
+    explanation: "The Mona Lisa was painted by Leonardo da Vinci."
+  },
+  {
+    id: 93,
+    category: "General Knowledge",
+    question: "What is the approximate speed of light in a vacuum?",
+    options: ["150,000 km/s", "300,000 km/s", "450,000 km/s", "600,000 km/s"],
+    answer: 1,
+    explanation: "The speed of light in a vacuum is approximately 300,000 km/s."
+  },
+  {
+    id: 94,
+    category: "General Knowledge",
+    question: "Which is the tallest mountain above sea level on Earth?",
+    options: ["K2", "Mount Kilimanjaro", "Mount Everest", "Mount Denali"],
+    answer: 2,
+    explanation: "Mount Everest is Earth's highest mountain above sea level."
+  },
+  {
+    id: 95,
+    category: "General Knowledge",
+    question: "Which country gifted the Statue of Liberty to the United States?",
+    options: ["Great Britain", "France", "Spain", "Germany"],
+    answer: 1,
+    explanation: "The Statue of Liberty was a gift from France."
+  },
+  {
+    id: 96,
+    category: "General Knowledge",
+    question: "What is the main gas found in the air we breathe?",
+    options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Argon"],
+    answer: 2,
+    explanation: "Nitrogen makes up about 78% of Earth's atmosphere."
+  },
+  {
+    id: 97,
+    category: "General Knowledge",
+    question: "Who was the first person to step onto the surface of the Moon?",
+    options: ["Buzz Aldrin", "Yuri Gagarin", "Neil Armstrong", "Michael Collins"],
+    answer: 2,
+    explanation: "Neil Armstrong became the first person to walk on the Moon on July 21, 1969."
+  },
+  {
+    id: 98,
+    category: "General Knowledge",
+    question: "Which organelle is known as the 'powerhouse of the cell'?",
+    options: ["Nucleus", "Ribosome", "Mitochondrion", "Golgi apparatus"],
+    answer: 2,
+    explanation: "Mitochondria generate most of the cell's supply of ATP (energy)."
+  },
+  {
+    id: 99,
+    category: "General Knowledge",
+    question: "What is the capital city of Japan?",
+    options: ["Kyoto", "Osaka", "Hiroshima", "Tokyo"],
+    answer: 3,
+    explanation: "Tokyo is the capital city of Japan."
+  },
+  {
+    id: 100,
+    category: "General Knowledge",
+    question: "Which of the following is the largest planet in our solar system?",
+    options: ["Saturn", "Neptune", "Jupiter", "Uranus"],
+    answer: 2,
+    explanation: "Jupiter is the largest planet in our solar system."
+  }
+];
+
+// ==========================================
+// PHYSICS QUESTIONS FOR CS TEST (10 MCQs)
+// ==========================================
+const physicsQuestions = [
+  {
+    id: 1,
+    category: "Physics",
+    question: "A car accelerates uniformly from rest at 2 m/s² for 5 seconds. How far does it travel in this time?",
+    options: ["10 meters", "20 meters", "25 meters", "50 meters"],
+    answer: 2,
+    explanation: "Using equations of motion: Distance (s) = ut + 0.5*a*t² = 0 + 0.5 * 2 * (5)² = 25 meters."
+  },
+  {
+    id: 2,
+    category: "Physics",
+    question: "A force of 20 N acts on an object of mass 4 kg. What is the resulting acceleration of the object?",
+    options: ["0.2 m/s²", "5 m/s²", "16 m/s²", "80 m/s²"],
+    answer: 1,
+    explanation: "By Newton's second law: F = ma => a = F/m = 20 N / 4 kg = 5 m/s²."
+  },
+  {
+    id: 3,
+    category: "Physics",
+    question: "What is the kinetic energy of a 2 kg object moving at a constant speed of 5 m/s?",
+    options: ["5 Joules", "10 Joules", "25 Joules", "50 Joules"],
+    answer: 2,
+    explanation: "Kinetic Energy (KE) = 0.5 * m * v² = 0.5 * 2 kg * (5 m/s)² = 25 Joules."
+  },
+  {
+    id: 4,
+    category: "Physics",
+    question: "According to the Ideal Gas Law, if the temperature of a gas is doubled while the volume is kept constant, what happens to the pressure?",
+    options: ["It is halved", "It remains constant", "It is doubled", "It is quadrupled"],
+    answer: 2,
+    explanation: "Ideal Gas Law: PV = nRT. At constant volume (V), pressure (P) is directly proportional to temperature (T). Hence, doubling T doubles P."
+  },
+  {
+    id: 5,
+    category: "Physics",
+    question: "If the distance between two electric charges is doubled, what happens to the electrostatic force between them?",
+    options: ["It is doubled", "It is halved", "It becomes one-fourth", "It remains unchanged"],
+    answer: 2,
+    explanation: "Coulomb's Law states F ∝ 1/r². If distance r is doubled (2r), the force becomes 1/(2)² = 1/4th of the original force."
+  },
+  {
+    id: 6,
+    category: "Physics",
+    question: "Two resistors with resistances of 6 ohms and 3 ohms are connected in parallel. What is their equivalent resistance?",
+    options: ["9 ohms", "2 ohms", "4.5 ohms", "18 ohms"],
+    answer: 1,
+    explanation: "For parallel connection: 1/Rp = 1/R1 + 1/R2 = 1/6 + 1/3 = 3/6 = 1/2. Therefore, Rp = 2 ohms."
+  },
+  {
+    id: 7,
+    category: "Physics",
+    question: "The refractive index of a glass block is 1.5. If the speed of light in a vacuum is 3.0 × 10⁸ m/s, what is the speed of light in the glass?",
+    options: ["4.5 × 10⁸ m/s", "3.0 × 10⁸ m/s", "2.0 × 10⁸ m/s", "1.5 × 10⁸ m/s"],
+    answer: 2,
+    explanation: "Speed in medium (v) = c / n = 3.0 × 10⁸ / 1.5 = 2.0 × 10⁸ m/s."
+  },
+  {
+    id: 8,
+    category: "Physics",
+    question: "Which of the following best describes the nature of sound waves in air?",
+    options: ["Transverse and electromagnetic", "Longitudinal and mechanical", "Transverse and mechanical", "Longitudinal and electromagnetic"],
+    answer: 1,
+    explanation: "Sound waves require a medium to propagate (mechanical) and propagate through compressions and rarefactions in the direction of the wave (longitudinal)."
+  },
+  {
+    id: 9,
+    category: "Physics",
+    question: "The photoelectric effect provides key evidence that light possesses which property?",
+    options: ["Wave nature", "Continuous spectral energy", "Particle nature", "Reflection and refraction properties"],
+    answer: 2,
+    explanation: "The photoelectric effect shows that light behaves as discrete packets of energy called photons, confirming the particle nature of light."
+  },
+  {
+    id: 10,
+    category: "Physics",
+    question: "The half-life of a radioactive substance is 10 days. What fraction of the original substance remains unchanged after 30 days?",
+    options: ["1/3", "1/6", "1/8", "1/16"],
+    answer: 2,
+    explanation: "Number of half-lives elapsed (n) = 30 / 10 = 3. Remaining fraction = (1/2)^n = (1/2)³ = 1/8."
+  }
+];
+
+// ==========================================
+// MATHS QUESTIONS FOR CS TEST (30 MCQs)
+// ==========================================
+const mathsQuestions = [
+  {
+    id: 1,
+    category: "Maths",
+    question: "What are the roots of the quadratic equation x² - 5x + 6 = 0?",
+    options: ["x = 1, x = 6", "x = -2, x = -3", "x = 2, x = 3", "x = -1, x = 5"],
+    answer: 2,
+    explanation: "Factoring the equation: x² - 5x + 6 = 0 => (x - 2)(x - 3) = 0. Therefore, the roots are x = 2 and x = 3."
+  },
+  {
+    id: 2,
+    category: "Maths",
+    question: "What is the value of log₂ (32)?",
+    options: ["3", "4", "5", "6"],
+    answer: 2,
+    explanation: "log₂ (32) = log₂ (2⁵) = 5 * log₂ (2) = 5 * 1 = 5."
+  },
+  {
+    id: 3,
+    category: "Maths",
+    question: "What is the determinant of the 2×2 matrix: A = [[3, 4], [1, 2]]?",
+    options: ["10", "2", "-2", "6"],
+    answer: 1,
+    explanation: "Det(A) = ad - bc = (3 * 2) - (4 * 1) = 6 - 4 = 2."
+  },
+  {
+    id: 4,
+    category: "Maths",
+    question: "Find the 10th term of the arithmetic progression (AP): 2, 5, 8, 11, ...",
+    options: ["27", "29", "31", "33"],
+    answer: 1,
+    explanation: "First term (a) = 2, common difference (d) = 3. The nth term is given by: a_n = a + (n - 1)d. For n=10: a_10 = 2 + 9(3) = 29."
+  },
+  {
+    id: 5,
+    category: "Maths",
+    question: "Express the complex number (1 + i)² in simplified form.",
+    options: ["2", "2i", "-2i", "1 + 2i"],
+    answer: 1,
+    explanation: "(1 + i)² = 1 + 2i + i² = 1 + 2i - 1 = 2i."
+  },
+  {
+    id: 6,
+    category: "Maths",
+    question: "What is the exact value of sin(150°)?",
+    options: ["1/2", "-1/2", "√3/2", "-√3/2"],
+    answer: 0,
+    explanation: "sin(150°) = sin(180° - 30°) = sin(30°) = 1/2. In the second quadrant, sin is positive."
+  },
+  {
+    id: 7,
+    category: "Maths",
+    question: "Which of the following is equivalent to sin(2x)?",
+    options: ["2 sin(x)", "sin²(x) - cos²(x)", "2 sin(x) cos(x)", "cos²(x) - sin²(x)"],
+    answer: 2,
+    explanation: "This is a standard trigonometric double-angle identity: sin(2x) = 2 sin(x) cos(x)."
+  },
+  {
+    id: 8,
+    category: "Maths",
+    question: "If cos(θ) = 3/5 and θ lies in Quadrant IV, what is the value of sin(θ)?",
+    options: ["4/5", "-4/5", "3/4", "-3/4"],
+    answer: 1,
+    explanation: "sin²(θ) + cos²(θ) = 1 => sin²(θ) = 1 - 9/25 = 16/25 => sin(θ) = ±4/5. In Quadrant IV, sin is negative, so sin(θ) = -4/5."
+  },
+  {
+    id: 9,
+    category: "Maths",
+    question: "What is the period of the function y = sin(3x)?",
+    options: ["2π", "2π/3", "6π", "π/3"],
+    answer: 1,
+    explanation: "The period of sin(bx) is 2π / |b|. For y = sin(3x), period is 2π/3."
+  },
+  {
+    id: 10,
+    category: "Maths",
+    question: "If a line has a slope of 2/3, what is the slope of any line perpendicular to it?",
+    options: ["2/3", "-2/3", "3/2", "-3/2"],
+    answer: 3,
+    explanation: "The slopes of perpendicular lines are negative reciprocals: m1 * m2 = -1 => m2 = -1 / (2/3) = -3/2."
+  },
+  {
+    id: 11,
+    category: "Maths",
+    question: "What is the center of the circle defined by the equation: x² + y² - 4x + 6y - 12 = 0?",
+    options: ["(-2, 3)", "(2, -3)", "(-4, 6)", "(4, -6)"],
+    answer: 1,
+    explanation: "Standard circle form: x² + y² + 2gx + 2fy + c = 0. Center is (-g, -f). Here 2g = -4 => g = -2, 2f = 6 => f = 3. Center = (2, -3)."
+  },
+  {
+    id: 12,
+    category: "Maths",
+    question: "What is the perpendicular distance from the point (3, 4) to the line 3x - 4y + 2 = 0?",
+    options: ["1", "2", "3", "5"],
+    answer: 0,
+    explanation: "Distance = |Ax1 + By1 + C| / sqrt(A² + B²) = |3(3) - 4(4) + 2| / sqrt(3² + 4²) = |9 - 16 + 2| / 5 = |-5|/5 = 1."
+  },
+  {
+    id: 13,
+    category: "Maths",
+    question: "If set A = {1, 2, 3} and set B = {3, 4, 5}, what is the intersection set A ∩ B?",
+    options: ["{1, 2, 3, 4, 5}", "{3}", "{1, 2, 4, 5}", "Ø"],
+    answer: 1,
+    explanation: "The intersection contains elements that are common to both sets, which is {3}."
+  },
+  {
+    id: 14,
+    category: "Maths",
+    question: "What is the domain of the real-valued function f(x) = √(x - 4)?",
+    options: ["x > 4", "All real numbers", "x ≥ 4", "x ≤ 4"],
+    answer: 2,
+    explanation: "For the square root to be real-valued, the expression under the root must be non-negative: x - 4 ≥ 0 => x ≥ 4."
+  },
+  {
+    id: 15,
+    category: "Maths",
+    question: "Evaluate the limit: lim (x → 3) of (x² - 9) / (x - 3).",
+    options: ["0", "3", "6", "does not exist"],
+    answer: 2,
+    explanation: "Factor the numerator: (x² - 9)/(x - 3) = (x - 3)(x + 3) / (x - 3) = x + 3. Evaluating limit as x → 3: 3 + 3 = 6."
+  },
+  {
+    id: 16,
+    category: "Maths",
+    question: "Evaluate the limit: lim (x → 0) of sin(x) / x.",
+    options: ["0", "1", "undefined", "infinity"],
+    answer: 1,
+    explanation: "This is a standard trigonometric limit result: lim (x → 0) sin(x)/x = 1."
+  },
+  {
+    id: 17,
+    category: "Maths",
+    question: "What is the derivative of the function f(x) = x * ln(x) with respect to x?",
+    options: ["1/x", "ln(x)", "ln(x) + 1", "ln(x) - 1"],
+    answer: 2,
+    explanation: "Using the product rule: d/dx [u*v] = u'*v + u*v'. Here, d/dx [x * ln(x)] = 1 * ln(x) + x * (1/x) = ln(x) + 1."
+  },
+  {
+    id: 18,
+    category: "Maths",
+    question: "Find the derivative of the function y = sin(x²) with respect to x.",
+    options: ["cos(x²)", "2x * cos(x²)", "-cos(x²)", "2x * sin(x²)"],
+    answer: 1,
+    explanation: "Using the chain rule: dy/dx = cos(x²) * d/dx(x²) = 2x * cos(x²)."
+  },
+  {
+    id: 19,
+    category: "Maths",
+    question: "What is the slope of the tangent to the curve y = 2x³ - 5 at the point where x = 2?",
+    options: ["12", "16", "20", "24"],
+    answer: 3,
+    explanation: "The slope is the first derivative: dy/dx = 6x². For x = 2, slope = 6 * (2)² = 24."
+  },
+  {
+    id: 20,
+    category: "Maths",
+    question: "Find the indefinite integral: ∫ e^(2x) dx.",
+    options: ["e^(2x) + C", "2 e^(2x) + C", "0.5 e^(2x) + C", "e^x + C"],
+    answer: 2,
+    explanation: "Using substitution or standard integration rule: ∫ e^(ax) dx = (1/a) * e^(ax) + C. Here a=2, so 0.5 e^(2x) + C."
+  },
+  {
+    id: 21,
+    category: "Maths",
+    question: "Evaluate the definite integral of x² dx from x = 1 to x = 3.",
+    options: ["26/3", "8", "27/3", "26"],
+    answer: 0,
+    explanation: "∫x² dx = [x³/3] evaluated from 1 to 3: (3³/3) - (1³/3) = 27/3 - 1/3 = 26/3."
+  },
+  {
+    id: 22,
+    category: "Maths",
+    question: "Find the area of the region bounded by the curve y = x², the x-axis, and the vertical lines x = 0 and x = 2.",
+    options: ["2", "4/3", "8/3", "4"],
+    answer: 2,
+    explanation: "Area = Definite integral from 0 to 2 of x² dx = [x³/3] from 0 to 2 = 2³/3 - 0 = 8/3."
+  },
+  {
+    id: 23,
+    category: "Maths",
+    question: "Calculate the dot product of vectors A = 2i + 3j - k and B = i - j + 2k.",
+    options: ["-3", "3", "7", "-5"],
+    answer: 0,
+    explanation: "Dot product = AxBx + AyBy + AzBz = (2 * 1) + (3 * -1) + (-1 * 2) = 2 - 3 - 2 = -3."
+  },
+  {
+    id: 24,
+    category: "Maths",
+    question: "If the dot product of two non-zero vectors is zero, what is the angle between them?",
+    options: ["0 degrees", "45 degrees", "90 degrees", "180 degrees"],
+    answer: 2,
+    explanation: "A · B = |A||B| cos(θ). If A · B = 0 and |A|, |B| ≠ 0, then cos(θ) = 0, which means θ = 90° (perpendicular)."
+  },
+  {
+    id: 25,
+    category: "Maths",
+    question: "What is the distance of the 3D coordinate point (2, 3, 6) from the origin?",
+    options: ["5", "7", "9", "sqrt(11)"],
+    answer: 1,
+    explanation: "Distance = sqrt(x² + y² + z²) = sqrt(2² + 3² + 6²) = sqrt(4 + 9 + 36) = sqrt(49) = 7."
+  },
+  {
+    id: 26,
+    category: "Maths",
+    question: "In how many different ways can the letters of the word 'MATH' be arranged?",
+    options: ["4", "12", "24", "48"],
+    answer: 2,
+    explanation: "The word has 4 distinct letters. The number of permutations is 4! = 4 * 3 * 2 * 1 = 24."
+  },
+  {
+    id: 27,
+    category: "Maths",
+    question: "In how many ways can a committee of 3 members be selected from a group of 8 people?",
+    options: ["24", "56", "336", "112"],
+    answer: 1,
+    explanation: "This is a combination problem: 8C3 = 8! / (3! * 5!) = (8 * 7 * 6) / (3 * 2 * 1) = 56."
+  },
+  {
+    id: 28,
+    category: "Maths",
+    question: "What is the probability of drawing a red card OR an Ace from a standard deck of 52 playing cards?",
+    options: ["1/2", "7/13", "15/26", "9/13"],
+    answer: 1,
+    explanation: "Red cards = 26. Aces = 4. Since 2 Aces are red, they are counted already. Total favorable cards = 26 + 2 (black aces) = 28. P = 28/52 = 7/13."
+  },
+  {
+    id: 29,
+    category: "Maths",
+    question: "If A is a 3×3 matrix and determinant of A is 4, what is the determinant of the matrix 2A?",
+    options: ["8", "16", "32", "64"],
+    answer: 2,
+    explanation: "For an n×n matrix, det(k A) = k^n * det(A). Here n=3, k=2, so det(2A) = 2³ * det(A) = 8 * 4 = 32."
+  },
+  {
+    id: 30,
+    category: "Maths",
+    question: "For the curve defined by y = x³ - 3x², find the x-coordinate of the point of inflection.",
+    options: ["x = 0", "x = 1", "x = 2", "x = 3"],
+    answer: 1,
+    explanation: "First derivative: y' = 3x² - 6x. Second derivative: y'' = 6x - 6. Inflection point occurs where y'' = 0 => 6x - 6 = 0 => x = 1."
+  }
+];
+
+// ==========================================
+// ASSEMBLE CS QUESTIONS DYNAMICALLY
+// ==========================================
+const csQuestions = [
+  ...bbaQuestions.slice(0, 30).map(q => ({...q})), // 30 Verbal
+  ...bbaQuestions.slice(50, 65).map(q => ({...q})), // 15 Quant
+  ...bbaQuestions.slice(65, 80).map(q => ({...q})), // 15 Analytical
+  ...physicsQuestions.map(q => ({...q})),           // 10 Physics
+  ...mathsQuestions.map(q => ({...q}))              // 30 Maths
+];
+
+// Re-index IDs for CS questions to be sequential 1 - 100
+csQuestions.forEach((q, idx) => {
+  q.id = idx + 1;
+});
+
+// Export globally for browser or Node environment
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { bbaQuestions, csQuestions };
+}
+
+</script>
+  <script>
+/**
+ * PrepMaster Pro - Exam Engine App Logic
+ * Designed for computerized testing simulator with stream selection.
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  // DOM Elements
+  const welcomeScreen = document.getElementById('welcome-screen');
+  const examScreen = document.getElementById('exam-screen');
+  const resultsScreen = document.getElementById('results-screen');
+  
+  // Registration & Selection
+  const usernameInput = document.getElementById('username-input');
+  const startExamBtn = document.getElementById('start-exam-btn');
+  const candidateDisplayName = document.getElementById('candidate-display-name');
+  
+  const cardBba = document.getElementById('card-bba');
+  const cardCs = document.getElementById('card-cs');
+  
+  // Header
+  const timerCountdown = document.getElementById('timer-countdown');
+  const triggerSubmitBtn = document.getElementById('trigger-submit-btn');
+  
+  // Question workspace
+  const currentQNum = document.getElementById('current-q-num');
+  const currentQCategory = document.getElementById('current-q-category');
+  const bookmarkBtn = document.getElementById('bookmark-btn');
+  const questionText = document.getElementById('question-text');
+  const optionsContainer = document.getElementById('options-container');
+  
+  // Navigation
+  const prevQuestionBtn = document.getElementById('prev-question-btn');
+  const clearAnswerBtn = document.getElementById('clear-answer-btn');
+  const nextQuestionBtn = document.getElementById('next-question-btn');
+  
+  // Sidebar Grid & Progress
+  const questionsPaletteGrid = document.getElementById('questions-palette-grid');
+  const toggleSidebarBtn = document.getElementById('toggle-sidebar-collapse');
+  const examWorkspace = document.querySelector('.exam-workspace');
+  const completionText = document.getElementById('completion-text');
+  const completionBar = document.getElementById('completion-bar');
+  
+  // Modals
+  const submitConfirmModal = document.getElementById('submit-confirm-modal');
+  const closeModalBtn = document.getElementById('close-modal-btn');
+  const cancelSubmitBtn = document.getElementById('cancel-submit-btn');
+  const confirmSubmitBtn = document.getElementById('confirm-submit-btn');
+  
+  const modalAnsweredCount = document.getElementById('modal-answered-count');
+  const modalFlaggedCount = document.getElementById('modal-flagged-count');
+  const modalRemainingCount = document.getElementById('modal-remaining-count');
+  
+  const timeupModal = document.getElementById('timeup-modal');
+  const timeupProceedBtn = document.getElementById('timeup-proceed-btn');
+  
+  // Results
+  const resCandidateName = document.getElementById('res-candidate-name');
+  const resDate = document.getElementById('res-date');
+  const finalScoreValue = document.getElementById('final-score-value');
+  const finalPercentageBadge = document.getElementById('final-percentage-badge');
+  const scoreGreeting = document.getElementById('score-greeting');
+  const scoreIcon = document.getElementById('score-icon');
+  
+  const metricCorrect = document.getElementById('metric-correct');
+  const metricIncorrect = document.getElementById('metric-incorrect');
+  const metricUnanswered = document.getElementById('metric-unanswered');
+  const metricTimeTaken = document.getElementById('metric-time-taken');
+  
+  const toggleReviewBtn = document.getElementById('toggle-review-btn');
+  const restartExamBtn = document.getElementById('restart-exam-btn');
+  const reviewPanel = document.getElementById('review-panel');
+  const reviewFilterBtns = document.querySelectorAll('.review-filter-btn');
+  const reviewQuestionsList = document.getElementById('review-questions-list');
+
+  // APPLICATION STATE
+  let state = {
+    candidateName: '',
+    testType: 'BBA', // 'BBA' or 'CS'
+    currentQuestionIndex: 0,
+    userAnswers: Array(100).fill(null), // Holds index of selected option: 0,1,2,3 or null
+    markedForReview: Array(100).fill(false), // true or false
+    visitedQuestions: Array(100).fill(false), // true or false
+    timeLeft: 7200, // 2 hours in seconds (7200)
+    examStarted: false,
+    examSubmitted: false,
+    currentCategoryFilter: 'all',
+    startTime: 0 // timestamp
+  };
+
+  let timerInterval = null;
+  let selectedTestType = 'BBA'; // Welcome screen temp select variable
+  const TOTAL_QUESTIONS_COUNT = 100;
+  const TOTAL_TIME_ALLOWED = 7200; // 120 minutes
+
+  // Active question pool (loaded dynamically from questions.js)
+  let questions = [];
+
+  // ==========================================
+  // INITIALIZATION AND RECOVERY LOGIC
+  // ==========================================
+  init();
+
+  function init() {
+    // Check if result exists in storage to show directly
+    const storedResult = localStorage.getItem('prepMasterResult');
+    if (storedResult) {
+      const resultObj = JSON.parse(storedResult);
+      renderResultsScreen(resultObj);
+      showScreen(resultsScreen);
+      return;
+    }
+
+    // Check if there is an ongoing exam state
+    const savedState = localStorage.getItem('prepMasterState');
+    if (savedState) {
+      state = JSON.parse(savedState);
+      if (state.examStarted && !state.examSubmitted) {
+        // Load active questions pool
+        questions = state.testType === 'CS' ? csQuestions : bbaQuestions;
+        // Resume test
+        resumeExam();
+        return;
+      }
+    }
+
+    // Default: Show Welcome screen
+    showScreen(welcomeScreen);
+    setupTestStreamSelection();
+    
+    // Auto-focus username input
+    setTimeout(() => usernameInput.focus(), 100);
+  }
+
+  function showScreen(screen) {
+    welcomeScreen.classList.remove('active');
+    examScreen.classList.remove('active');
+    resultsScreen.classList.remove('active');
+    
+    screen.classList.add('active');
+  }
+
+  function setupTestStreamSelection() {
+    if (cardBba && cardCs) {
+      cardBba.addEventListener('click', () => {
+        cardBba.classList.add('active');
+        cardCs.classList.remove('active');
+        selectedTestType = 'BBA';
+        updateWelcomeScreenWeightage('BBA');
+      });
+
+      cardCs.addEventListener('click', () => {
+        cardCs.classList.add('active');
+        cardBba.classList.remove('active');
+        selectedTestType = 'CS';
+        updateWelcomeScreenWeightage('CS');
+      });
+    }
+  }
+
+  function updateWelcomeScreenWeightage(type) {
+    const welcomeBarChart = document.querySelector('.weightage-chart-card .bar-chart-container');
+    const welcomeLegend = document.querySelector('.weightage-chart-card .legend-grid');
+    if (!welcomeBarChart || !welcomeLegend) return;
+
+    if (type === 'BBA') {
+      welcomeBarChart.innerHTML = `
+        <div class="bar-segment verbal" style="width: 50%;" data-label="Verbal Ability (50%)"></div>
+        <div class="bar-segment quant" style="width: 15%;" data-label="Quantitative (15%)"></div>
+        <div class="bar-segment analytical" style="width: 15%;" data-label="Analytical (15%)"></div>
+        <div class="bar-segment gk" style="width: 20%;" data-label="General Knowledge (20%)"></div>
+      `;
+      welcomeLegend.innerHTML = `
+        <span class="legend-item"><span class="dot verbal"></span> Verbal Ability (50 Qs)</span>
+        <span class="legend-item"><span class="dot quant"></span> Quantitative Reasoning (15 Qs)</span>
+        <span class="legend-item"><span class="dot analytical"></span> Analytical Reasoning (15 Qs)</span>
+        <span class="legend-item"><span class="dot gk"></span> General Knowledge (20 Qs)</span>
+      `;
+    } else {
+      welcomeBarChart.innerHTML = `
+        <div class="bar-segment verbal" style="width: 30%;" data-label="Verbal Ability (30%)"></div>
+        <div class="bar-segment quant" style="width: 15%;" data-label="Quantitative (15%)"></div>
+        <div class="bar-segment analytical" style="width: 15%;" data-label="Analytical (15%)"></div>
+        <div class="bar-segment physics" style="width: 10%;" data-label="Physics (10%)"></div>
+        <div class="bar-segment maths" style="width: 30%;" data-label="Maths (30%)"></div>
+      `;
+      welcomeLegend.innerHTML = `
+        <span class="legend-item"><span class="dot verbal"></span> Verbal Ability (30 Qs)</span>
+        <span class="legend-item"><span class="dot quant"></span> Quantitative Reasoning (15 Qs)</span>
+        <span class="legend-item"><span class="dot analytical"></span> Analytical Reasoning (15 Qs)</span>
+        <span class="legend-item"><span class="dot physics"></span> Physics (10 Qs)</span>
+        <span class="legend-item"><span class="dot maths"></span> Maths (30 Qs)</span>
+      `;
+    }
+  }
+
+  // ==========================================
+  // EVENT LISTENERS
+  // ==========================================
+
+  // Welcome Screen -> Start Exam
+  startExamBtn.addEventListener('click', startExam);
+  usernameInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') startExam();
+  });
+
+  // Navigation Panel Controls
+  prevQuestionBtn.addEventListener('click', navigateToPrev);
+  nextQuestionBtn.addEventListener('click', navigateToNext);
+  clearAnswerBtn.addEventListener('click', clearChoice);
+  bookmarkBtn.addEventListener('click', toggleBookmark);
+
+  // Sidebar Toggling
+  toggleSidebarBtn.addEventListener('click', () => {
+    examWorkspace.classList.toggle('collapsed');
+    const isCollapsed = examWorkspace.classList.contains('collapsed');
+    toggleSidebarBtn.innerHTML = isCollapsed 
+      ? '<i class="fa-solid fa-chevron-left"></i>' 
+      : '<i class="fa-solid fa-chevron-right"></i>';
+    toggleSidebarBtn.title = isCollapsed ? "Expand Sidebar" : "Minimize Sidebar";
+  });
+
+  // Submission Dialog Triggering
+  triggerSubmitBtn.addEventListener('click', openSubmitConfirmation);
+  closeModalBtn.addEventListener('click', closeSubmitConfirmation);
+  cancelSubmitBtn.addEventListener('click', closeSubmitConfirmation);
+  confirmSubmitBtn.addEventListener('click', submitExamForcefully);
+  timeupProceedBtn.addEventListener('click', proceedToResultsFromTimeup);
+
+  // Results screen options
+  toggleReviewBtn.addEventListener('click', () => {
+    reviewPanel.classList.toggle('review-panel-active');
+    if (reviewPanel.classList.contains('review-panel-active')) {
+      reviewPanel.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  reviewFilterBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      reviewFilterBtns.forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      const filter = e.target.getAttribute('data-filter');
+      renderReviewList(filter);
+    });
+  });
+
+  restartExamBtn.addEventListener('click', restartExam);
+
+  // Listen for window resize to adjust layout
+  window.addEventListener('resize', handleResponsiveLayout);
+
+  // ==========================================
+  // CORE FUNCTIONS
+  // ==========================================
+
+  function saveSessionState() {
+    localStorage.setItem('prepMasterState', JSON.stringify(state));
+  }
+
+  function startExam() {
+    const name = usernameInput.value.trim();
+    if (!name) {
+      alert("Please enter your name to start the examination.");
+      usernameInput.focus();
+      return;
+    }
+
+    state.candidateName = name;
+    state.testType = selectedTestType;
+    state.examStarted = true;
+    state.examSubmitted = false;
+    state.timeLeft = TOTAL_TIME_ALLOWED;
+    state.currentQuestionIndex = 0;
+    state.userAnswers = Array(TOTAL_QUESTIONS_COUNT).fill(null);
+    state.markedForReview = Array(TOTAL_QUESTIONS_COUNT).fill(false);
+    state.visitedQuestions = Array(TOTAL_QUESTIONS_COUNT).fill(false);
+    state.visitedQuestions[0] = true; // First question visited immediately
+    state.currentCategoryFilter = 'all';
+    state.startTime = Date.now();
+
+    // Assign active questions pool
+    questions = state.testType === 'CS' ? csQuestions : bbaQuestions;
+
+    saveSessionState();
+    launchExamScreen();
+  }
+
+  function resumeExam() {
+    launchExamScreen();
+  }
+
+  function launchExamScreen() {
+    candidateDisplayName.textContent = state.candidateName;
+    showScreen(examScreen);
+    
+    // Set active questions pool
+    questions = state.testType === 'CS' ? csQuestions : bbaQuestions;
+
+    // Update stream badge
+    const streamBadge = document.getElementById('exam-stream-badge');
+    if (streamBadge) {
+      streamBadge.textContent = state.testType === 'CS' ? 'CS Stream' : 'BBA Stream';
+      streamBadge.className = `exam-stream-badge ${state.testType === 'CS' ? 'cs-stream' : 'bba-stream'}`;
+    }
+
+    // Build Category Tabs dynamically
+    buildCategoryTabs();
+
+    // Initialize timer
+    startTimer();
+    
+    // Build Question grid palette
+    buildPaletteGrid();
+    
+    // Load active question
+    loadQuestion(state.currentQuestionIndex);
+    
+    // Update progress details
+    updateOverallProgress();
+    
+    handleResponsiveLayout();
+  }
+
+  function buildCategoryTabs() {
+    const tabsBar = document.getElementById('category-tabs-bar');
+    if (!tabsBar) return;
+
+    if (state.testType === 'BBA') {
+      tabsBar.innerHTML = `
+        <button class="tab-btn active" data-category="all">All Questions (100)</button>
+        <button class="tab-btn" data-category="Verbal Ability">Verbal Ability (50)</button>
+        <button class="tab-btn" data-category="Quantitative Reasoning">Quantitative (15)</button>
+        <button class="tab-btn" data-category="Analytical Reasoning">Analytical (15)</button>
+        <button class="tab-btn" data-category="General Knowledge">General Knowledge (20)</button>
+      `;
+    } else {
+      tabsBar.innerHTML = `
+        <button class="tab-btn active" data-category="all">All Questions (100)</button>
+        <button class="tab-btn" data-category="Verbal Ability">Verbal Ability (30)</button>
+        <button class="tab-btn" data-category="Quantitative Reasoning">Quantitative (15)</button>
+        <button class="tab-btn" data-category="Analytical Reasoning">Analytical (15)</button>
+        <button class="tab-btn" data-category="Physics">Physics (10)</button>
+        <button class="tab-btn" data-category="Maths">Maths (30)</button>
+      `;
+    }
+
+    // Bind event listeners to new tabs
+    const buttons = tabsBar.querySelectorAll('.tab-btn');
+    buttons.forEach(button => {
+      button.addEventListener('click', (e) => {
+        buttons.forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        const filter = e.target.getAttribute('data-category');
+        changeCategoryFilter(filter);
+      });
+    });
+  }
+
+  // ==========================================
+  // TIMER FUNCTIONS
+  // ==========================================
+  function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    
+    updateTimerUI();
+    
+    timerInterval = setInterval(() => {
+      state.timeLeft--;
+      
+      // Save state every 5 seconds to reduce write overhead
+      if (state.timeLeft % 5 === 0) {
+        saveSessionState();
+      }
+
+      updateTimerUI();
+
+      if (state.timeLeft <= 0) {
+        clearInterval(timerInterval);
+        triggerTimeUpSubmission();
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    const hours = Math.floor(state.timeLeft / 3600);
+    const minutes = Math.floor((state.timeLeft % 3600) / 60);
+    const seconds = state.timeLeft % 60;
+    
+    const formattedTime = 
+      `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    
+    timerCountdown.textContent = formattedTime;
+    
+    // Warning conditions
+    const timerWrapper = document.getElementById('exam-timer-wrapper');
+    if (state.timeLeft <= 300) { // under 5 minutes
+      timerWrapper.classList.add('timer-danger');
+    } else {
+      timerWrapper.classList.remove('timer-danger');
+    }
+  }
+
+  function triggerTimeUpSubmission() {
+    timeupModal.classList.add('active');
+    submitExam();
+  }
+
+  function proceedToResultsFromTimeup() {
+    timeupModal.classList.remove('active');
+    init(); // This will load result since prepMasterResult is set in submitExam
+  }
+
+  // ==========================================
+  // QUESTION NAVIGATION & LOADING
+  // ==========================================
+  function loadQuestion(index) {
+    state.currentQuestionIndex = index;
+    state.visitedQuestions[index] = true;
+    
+    const question = questions[index];
+    currentQNum.textContent = index + 1;
+    currentQCategory.textContent = question.category;
+    questionText.innerHTML = formatQuestionText(question.question);
+    
+    // Load Bookmark icon state
+    if (state.markedForReview[index]) {
+      bookmarkBtn.classList.add('active');
+      bookmarkBtn.querySelector('i').className = 'fa-solid fa-bookmark';
+    } else {
+      bookmarkBtn.classList.remove('active');
+      bookmarkBtn.querySelector('i').className = 'fa-regular fa-bookmark';
+    }
+
+    // Populate Option Cards
+    optionsContainer.innerHTML = '';
+    question.options.forEach((optionText, optIndex) => {
+      const card = document.createElement('div');
+      card.className = 'option-card';
+      if (state.userAnswers[index] === optIndex) {
+        card.classList.add('selected');
+      }
+      
+      const char = String.fromCharCode(65 + optIndex); // A, B, C, D
+      
+      card.innerHTML = `
+        <span class="option-marker">${char}</span>
+        <span class="option-text">${optionText}</span>
+      `;
+      
+      card.addEventListener('click', () => selectOption(optIndex));
+      optionsContainer.appendChild(card);
+    });
+
+    // Update Palette Buttons Styling
+    updatePaletteActiveState();
+
+    // Enable/Disable navigation buttons based on overall index
+    prevQuestionBtn.disabled = (index === 0);
+    
+    if (index === TOTAL_QUESTIONS_COUNT - 1) {
+      nextQuestionBtn.innerHTML = `Finish Test <i class="fa-solid fa-flag-checkered"></i>`;
+    } else {
+      nextQuestionBtn.innerHTML = `Next <i class="fa-solid fa-chevron-right"></i>`;
+    }
+
+    saveSessionState();
+  }
+
+  function formatQuestionText(text) {
+    // Replace **bold** with <strong>bold</strong>
+    return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function selectOption(optionIndex) {
+    const qIndex = state.currentQuestionIndex;
+    
+    // Toggle/set answer
+    state.userAnswers[qIndex] = optionIndex;
+    
+    // Visually update the selection inside option cards
+    const cards = optionsContainer.querySelectorAll('.option-card');
+    cards.forEach((card, idx) => {
+      if (idx === optionIndex) {
+        card.classList.add('selected');
+      } else {
+        card.classList.remove('selected');
+      }
+    });
+
+    // Update grid buttons
+    updatePaletteButtonState(qIndex);
+    updateOverallProgress();
+    saveSessionState();
+  }
+
+  function clearChoice() {
+    const qIndex = state.currentQuestionIndex;
+    state.userAnswers[qIndex] = null;
+    
+    // Clear selection UI
+    const cards = optionsContainer.querySelectorAll('.option-card');
+    cards.forEach(card => card.classList.remove('selected'));
+    
+    updatePaletteButtonState(qIndex);
+    updateOverallProgress();
+    saveSessionState();
+  }
+
+  function toggleBookmark() {
+    const qIndex = state.currentQuestionIndex;
+    state.markedForReview[qIndex] = !state.markedForReview[qIndex];
+    
+    if (state.markedForReview[qIndex]) {
+      bookmarkBtn.classList.add('active');
+      bookmarkBtn.querySelector('i').className = 'fa-solid fa-bookmark';
+    } else {
+      bookmarkBtn.classList.remove('active');
+      bookmarkBtn.querySelector('i').className = 'fa-regular fa-bookmark';
+    }
+
+    updatePaletteButtonState(qIndex);
+    saveSessionState();
+  }
+
+  // Prev / Next Navigations
+  function navigateToPrev() {
+    if (state.currentQuestionIndex > 0) {
+      // Find previous visible question in filter
+      const prevIdx = getSiblingIndexByFilter(state.currentQuestionIndex, -1);
+      if (prevIdx !== -1) {
+        loadQuestion(prevIdx);
+      }
+    }
+  }
+
+  function navigateToNext() {
+    if (state.currentQuestionIndex < TOTAL_QUESTIONS_COUNT - 1) {
+      // Find next visible question in filter
+      const nextIdx = getSiblingIndexByFilter(state.currentQuestionIndex, 1);
+      if (nextIdx !== -1) {
+        loadQuestion(nextIdx);
+      }
+    } else {
+      // Last question clicked "Next/Finish" -> open confirmation modal
+      openSubmitConfirmation();
+    }
+  }
+
+  function getSiblingIndexByFilter(currentIndex, direction) {
+    const filter = state.currentCategoryFilter;
+    let idx = currentIndex + direction;
+    
+    while (idx >= 0 && idx < TOTAL_QUESTIONS_COUNT) {
+      if (filter === 'all' || questions[idx].category === filter) {
+        return idx;
+      }
+      idx += direction;
+    }
+    return -1; // Not found
+  }
+
+  function changeCategoryFilter(category) {
+    state.currentCategoryFilter = category;
+    
+    // Check if the current question belongs to this filter, if not, jump to the first question matching the filter
+    if (category !== 'all' && questions[state.currentQuestionIndex].category !== category) {
+      const firstMatch = questions.findIndex(q => q.category === category);
+      if (firstMatch !== -1) {
+        loadQuestion(firstMatch);
+      }
+    } else {
+      // Re-load current question
+      loadQuestion(state.currentQuestionIndex);
+    }
+
+    // Refresh active tab highlighting
+    const tabs = document.querySelectorAll('.category-tabs-bar .tab-btn');
+    tabs.forEach(tab => {
+      const tabCat = tab.getAttribute('data-category');
+      if (tabCat === category) {
+        tab.classList.add('active');
+      } else {
+        tab.classList.remove('active');
+      }
+    });
+
+    // Update palette visibility states (dimming non-filtered categories to help focus)
+    updatePaletteFilterStates();
+  }
+
+  // ==========================================
+  // SIDEBAR NAVIGATION PALETTE GRID
+  // ==========================================
+  function buildPaletteGrid() {
+    questionsPaletteGrid.innerHTML = '';
+    
+    for (let i = 0; i < TOTAL_QUESTIONS_COUNT; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'palette-btn';
+      btn.textContent = i + 1;
+      btn.id = `palette-btn-${i}`;
+      
+      btn.addEventListener('click', () => {
+        // If question doesn't match active filter, auto-switch filter to All to avoid confusing the user
+        if (state.currentCategoryFilter !== 'all' && questions[i].category !== state.currentCategoryFilter) {
+          changeCategoryFilter('all');
+        }
+        loadQuestion(i);
+      });
+      
+      questionsPaletteGrid.appendChild(btn);
+      updatePaletteButtonState(i);
+    }
+    
+    updatePaletteActiveState();
+  }
+
+  function updatePaletteButtonState(index) {
+    const btn = document.getElementById(`palette-btn-${index}`);
+    if (!btn) return;
+
+    // Reset status classes
+    btn.classList.remove('answered', 'flagged', 'skipped');
+
+    if (state.markedForReview[index]) {
+      btn.classList.add('flagged');
+    } else if (state.userAnswers[index] !== null) {
+      btn.classList.add('answered');
+    } else if (state.visitedQuestions[index]) {
+      btn.classList.add('skipped');
+    }
+  }
+
+  function updatePaletteActiveState() {
+    for (let i = 0; i < TOTAL_QUESTIONS_COUNT; i++) {
+      const btn = document.getElementById(`palette-btn-${i}`);
+      if (btn) {
+        if (i === state.currentQuestionIndex) {
+          btn.classList.add('active-question');
+        } else {
+          btn.classList.remove('active-question');
+        }
+      }
+    }
+  }
+
+  function updatePaletteFilterStates() {
+    const filter = state.currentCategoryFilter;
+    for (let i = 0; i < TOTAL_QUESTIONS_COUNT; i++) {
+      const btn = document.getElementById(`palette-btn-${i}`);
+      if (btn) {
+        if (filter === 'all' || questions[i].category === filter) {
+          btn.style.opacity = '1';
+          btn.style.pointerEvents = 'auto';
+        } else {
+          btn.style.opacity = '0.25'; // dim out
+        }
+      }
+    }
+  }
+
+  function updateOverallProgress() {
+    const answeredCount = state.userAnswers.filter(ans => ans !== null).length;
+    const completionPercent = Math.round((answeredCount / TOTAL_QUESTIONS_COUNT) * 100);
+    
+    completionText.textContent = `${completionPercent}%`;
+    completionBar.style.width = `${completionPercent}%`;
+  }
+
+  // ==========================================
+  // EXAM SUBMISSION MODAL AND CALCULATION
+  // ==========================================
+  function openSubmitConfirmation() {
+    const answeredCount = state.userAnswers.filter(ans => ans !== null).length;
+    const flaggedCount = state.markedForReview.filter(flg => flg === true).length;
+    const remainingCount = TOTAL_QUESTIONS_COUNT - answeredCount;
+
+    modalAnsweredCount.textContent = `${answeredCount} / 100`;
+    modalFlaggedCount.textContent = flaggedCount;
+    modalRemainingCount.textContent = remainingCount;
+
+    submitConfirmModal.classList.add('active');
+  }
+
+  function closeSubmitConfirmation() {
+    submitConfirmModal.classList.remove('active');
+  }
+
+  function submitExamForcefully() {
+    closeSubmitConfirmation();
+    submitExam();
+    init(); // will transition to results screen
+  }
+
+  function submitExam() {
+    if (timerInterval) clearInterval(timerInterval);
+    
+    state.examSubmitted = true;
+    
+    // Calculate final metrics
+    let correctCount = 0;
+    let incorrectCount = 0;
+    let skippedCount = 0;
+    
+    // Generate category stats dynamically based on testType
+    let categoryStats = {};
+    if (state.testType === 'CS') {
+      categoryStats = {
+        "Verbal Ability": { correct: 0, total: 30 },
+        "Quantitative Reasoning": { correct: 0, total: 15 },
+        "Analytical Reasoning": { correct: 0, total: 15 },
+        "Physics": { correct: 0, total: 10 },
+        "Maths": { correct: 0, total: 30 }
+      };
+    } else {
+      categoryStats = {
+        "Verbal Ability": { correct: 0, total: 50 },
+        "Quantitative Reasoning": { correct: 0, total: 15 },
+        "Analytical Reasoning": { correct: 0, total: 15 },
+        "General Knowledge": { correct: 0, total: 20 }
+      };
+    }
+
+    const reviewQuestions = [];
+
+    questions.forEach((q, idx) => {
+      const selected = state.userAnswers[idx];
+      const isCorrect = (selected === q.answer);
+      const isSkipped = (selected === null);
+
+      if (isSkipped) {
+        skippedCount++;
+      } else if (isCorrect) {
+        correctCount++;
+        if (categoryStats[q.category]) {
+          categoryStats[q.category].correct++;
+        }
+      } else {
+        incorrectCount++;
+      }
+
+      reviewQuestions.push({
+        id: q.id,
+        category: q.category,
+        question: q.question,
+        options: q.options,
+        correctAnswerIdx: q.answer,
+        userAnswerIdx: selected,
+        isCorrect: isCorrect,
+        isSkipped: isSkipped,
+        explanation: q.explanation
+      });
+    });
+
+    const timeSpentSeconds = TOTAL_TIME_ALLOWED - state.timeLeft;
+    const formattedTimeSpent = formatTime(timeSpentSeconds);
+
+    const result = {
+      candidateName: state.candidateName,
+      testType: state.testType,
+      date: new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }),
+      totalScore: correctCount,
+      percentage: Math.round((correctCount / TOTAL_QUESTIONS_COUNT) * 100),
+      correct: correctCount,
+      incorrect: incorrectCount,
+      skipped: skippedCount,
+      timeTaken: formattedTimeSpent,
+      categoryStats: categoryStats,
+      reviewList: reviewQuestions
+    };
+
+    // Store in local storage as final result and clear state
+    localStorage.setItem('prepMasterResult', JSON.stringify(result));
+    localStorage.removeItem('prepMasterState');
+  }
+
+  function formatTime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  // ==========================================
+  // RESULTS SCREEN RENDER
+  // ==========================================
+  function renderResultsScreen(result) {
+    resCandidateName.textContent = result.candidateName;
+    resDate.textContent = result.date;
+    finalScoreValue.textContent = result.totalScore;
+    finalPercentageBadge.textContent = `${result.percentage}%`;
+    
+    // Status text & theme adjusting
+    if (result.percentage >= 50) {
+      scoreGreeting.textContent = "Congratulations! You Passed.";
+      scoreIcon.className = "fa-solid fa-trophy";
+      scoreIcon.style.color = "var(--color-warning)";
+    } else {
+      scoreGreeting.textContent = "Keep Learning! Try Again.";
+      scoreIcon.className = "fa-solid fa-circle-exclamation";
+      scoreIcon.style.color = "var(--color-danger)";
+    }
+
+    metricCorrect.textContent = result.correct;
+    metricIncorrect.textContent = result.incorrect;
+    metricUnanswered.textContent = result.skipped;
+    metricTimeTaken.textContent = result.timeTaken;
+
+    // Set Subject progress bars dynamically
+    const subjectPerformanceGrid = document.getElementById('subject-performance-grid');
+    if (subjectPerformanceGrid) {
+      subjectPerformanceGrid.innerHTML = '';
+      
+      const stats = result.categoryStats;
+      Object.keys(stats).forEach(cat => {
+        const catStats = stats[cat];
+        const pct = Math.round((catStats.correct / catStats.total) * 100);
+        
+        let catClass = 'verbal';
+        if (cat === 'Quantitative Reasoning') catClass = 'quant';
+        else if (cat === 'Analytical Reasoning') catClass = 'analytical';
+        else if (cat === 'General Knowledge') catClass = 'gk';
+        else if (cat === 'Physics') catClass = 'physics';
+        else if (cat === 'Maths') catClass = 'maths';
+
+        const row = document.createElement('div');
+        row.className = 'subject-progress-row';
+        row.innerHTML = `
+          <div class="subject-header-info">
+            <span class="subject-name"><span class="dot ${catClass}"></span> ${cat}</span>
+            <span class="subject-stats">${catStats.correct}/${catStats.total} (${pct}%)</span>
+          </div>
+          <div class="subject-bar-track">
+            <div class="subject-bar-fill ${catClass}" style="width: ${pct}%;"></div>
+          </div>
+        `;
+        subjectPerformanceGrid.appendChild(row);
+      });
+    }
+
+    // Save review list globally to filter it dynamically
+    window.currentReviewList = result.reviewList;
+
+    // Render detailed questions list (default all)
+    renderReviewList('all');
+  }
+
+  function renderReviewList(filter) {
+    reviewQuestionsList.innerHTML = '';
+    
+    if (!window.currentReviewList) return;
+
+    window.currentReviewList.forEach((q, index) => {
+      // Filtering logic
+      if (filter === 'correct' && !q.isCorrect) return;
+      if (filter === 'incorrect' && (q.isCorrect || q.isSkipped)) return;
+      if (filter === 'skipped' && !q.isSkipped) return;
+
+      const card = document.createElement('div');
+      
+      let statusClass = 'skipped-card';
+      let statusText = 'Skipped / Unanswered';
+      
+      if (!q.isSkipped) {
+        if (q.isCorrect) {
+          statusClass = 'correct-card';
+          statusText = 'Correct';
+        } else {
+          statusClass = 'incorrect-card';
+          statusText = 'Incorrect';
+        }
+      }
+
+      card.className = `review-card ${statusClass}`;
+      
+      // Options list
+      let optionsHTML = '';
+      q.options.forEach((opt, optIdx) => {
+        const optionLetter = String.fromCharCode(65 + optIdx);
+        let optionClass = '';
+        let iconHTML = '';
+
+        if (optIdx === q.correctAnswerIdx) {
+          optionClass = 'correct-choice';
+          iconHTML = '<i class="fa-solid fa-circle-check"></i>';
+        } else if (optIdx === q.userAnswerIdx && !q.isCorrect) {
+          optionClass = 'user-selected';
+          iconHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+        }
+
+        optionsHTML += `
+          <div class="review-option ${optionClass}">
+            <span class="option-marker">${optionLetter}</span>
+            <span class="option-text">${opt}</span>
+            <span style="margin-left:auto;">${iconHTML}</span>
+          </div>
+        `;
+      });
+
+      card.innerHTML = `
+        <div class="review-card-header">
+          <span>Question ${index + 1} &bull; ${q.category}</span>
+          <span class="status-indicator-badge">${statusText}</span>
+        </div>
+        <p class="review-q-text">${formatQuestionText(q.question)}</p>
+        <div class="review-options-stack">
+          ${optionsHTML}
+        </div>
+        <div class="review-explanation-box">
+          <strong>Explanation:</strong>
+          ${q.explanation}
+        </div>
+      `;
+      
+      reviewQuestionsList.appendChild(card);
+    });
+  }
+
+  function restartExam() {
+    if (confirm("Are you sure you want to take the exam again? This will clear your current score.")) {
+      localStorage.removeItem('prepMasterResult');
+      localStorage.removeItem('prepMasterState');
+      
+      // Reset state variables
+      state = {
+        candidateName: '',
+        testType: 'BBA',
+        currentQuestionIndex: 0,
+        userAnswers: Array(100).fill(null),
+        markedForReview: Array(100).fill(false),
+        visitedQuestions: Array(100).fill(false),
+        timeLeft: 7200,
+        examStarted: false,
+        examSubmitted: false,
+        currentCategoryFilter: 'all',
+        startTime: 0
+      };
+
+      // Reset review UI
+      reviewPanel.classList.remove('review-panel-active');
+      reviewFilterBtns.forEach(b => b.classList.remove('active'));
+      document.querySelector('.review-filter-btn[data-filter="all"]').classList.add('active');
+
+      // Go to home screen
+      showScreen(welcomeScreen);
+      usernameInput.value = '';
+      
+      // Reset cards active state
+      selectedTestType = 'BBA';
+      if (cardBba && cardCs) {
+        cardBba.classList.add('active');
+        cardCs.classList.remove('active');
+      }
+      updateWelcomeScreenWeightage('BBA');
+
+      setTimeout(() => usernameInput.focus(), 100);
+    }
+  }
+
+  // ==========================================
+  // RESPONSIVE AND MISC
+  // ==========================================
+  function handleResponsiveLayout() {
+    if (window.innerWidth <= 1024) {
+      examWorkspace.classList.remove('collapsed');
+      toggleSidebarBtn.style.display = 'none';
+    } else {
+      toggleSidebarBtn.style.display = 'flex';
+    }
+  }
+});
+
+</script>
+</body>
+</html>
