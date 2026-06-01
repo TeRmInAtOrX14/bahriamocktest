@@ -5,7 +5,7 @@
 
 // CONFIGURATION: Paste your deployed Google Apps Script Web App URL here.
 // Example: "https://script.google.com/macros/s/AKfycb.../exec"
-const GOOGLE_SHEET_URL = "";
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzSrY2Lu9zKXmnBUVAjLn3nZIHeXlFarJYjLTKzZgij1PYXLMeNFXvUkWmCdX3Hbjg4LQ/exec";
 
 document.addEventListener('DOMContentLoaded', () => {
   // DOM Elements
